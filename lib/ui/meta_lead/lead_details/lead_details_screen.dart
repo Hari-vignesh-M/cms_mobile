@@ -151,7 +151,7 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
           LeadHeroCard(
             lead: lead,
             actions: QuickActionsBar(
-              onCall: () => callLead(context, lead.phone),
+              onCall: () => callLead(context, lead.phone, name: lead.name),
               onEmail: () => emailLead(context, lead.email),
               onWhatsApp: () => whatsappLead(context, lead.phone),
               onSms: () => smsLead(context, lead.phone),
@@ -170,7 +170,7 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
               children: [
                 ContactInformationCard(
                   lead: lead,
-                  onCall: () => callLead(context, lead.phone),
+                  onCall: () => callLead(context, lead.phone, name: lead.name),
                   onEmail: () => emailLead(context, lead.email),
                 ),
                 SizedBox(height: gap),
@@ -208,7 +208,12 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
           onRefresh: () => vm.load(widget.leadId, force: true),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.all(pad),
+            padding: EdgeInsets.fromLTRB(
+              pad,
+              pad,
+              pad,
+              pad + MediaQuery.paddingOf(context).bottom,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1500),

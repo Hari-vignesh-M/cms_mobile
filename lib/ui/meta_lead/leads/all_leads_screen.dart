@@ -15,6 +15,8 @@ import 'package:cms/ui/meta_lead/leads/widgets/leads_table.dart';
 import 'package:cms/ui/meta_lead/widgets/edit_lead_dialog.dart';
 import 'package:cms/ui/meta_lead/widgets/lead_actions.dart';
 import 'package:cms/ui/meta_lead/widgets/update_status_dialog.dart';
+import 'package:cms/utils/components/color/app_color.dart';
+import 'package:cms/utils/components/theme/textstyle.dart';
 import 'package:cms/utils/responsive/app_responsive.dart';
 import 'package:cms/viewModel/base_view_model/base_view_model.dart';
 import 'package:cms/viewModel/meta_lead_view_model/meta_lead_list_viewmodel.dart';
@@ -30,7 +32,7 @@ class _AllLeadsScreenState extends State<AllLeadsScreen> {
   late final LeadActions _actions = LeadActions(
     onOpen: (l) => context.go(RouterNames.leadDetailsPath(l.id)),
     onEdit: _edit,
-    onCall: (l) => callLead(context, l.phone),
+    onCall: (l) => callLead(context, l.phone, name: l.name),
     onStatus: (l, s) => _changeStatus(l, s),
   );
 
@@ -79,28 +81,20 @@ class _AllLeadsScreenState extends State<AllLeadsScreen> {
           onRefresh: vm.reload,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.all(pad),
+            padding: EdgeInsets.fromLTRB(
+              pad,
+              pad,
+              pad,
+              pad + MediaQuery.paddingOf(context).bottom,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1500),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    PageHeader(
-                      title: 'All Leads',
-                      subtitle: result == null
-                          ? 'Leads captured from Meta lead ads'
-                          : '${result.total} lead${result.total == 1 ? '' : 's'} found',
-                      actions: [
-                        AppButton(
-                          label: 'Export to Excel',
-                          icon: Icons.file_download_outlined,
-                          loading: vm.exporting,
-                          onPressed: result == null ? null : _export,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
+                    _header(vm, result),
+                    const SizedBox(height: 12),
                     LeadsFilterBar(vm: vm),
                     const SizedBox(height: 18),
                     _body(vm),
@@ -117,6 +111,46 @@ class _AllLeadsScreenState extends State<AllLeadsScreen> {
             right: 0,
             child: LinearProgressIndicator(minHeight: 3),
           ),
+      ],
+    );
+  }
+
+  Widget _header(MetaLeadListViewModel vm, dynamic result) {
+    final subtitle = result == null
+        ? 'Leads captured from Meta lead ads'
+        : '${result.total} lead${result.total == 1 ? '' : 's'} found';
+    final export = result == null ? null : _export;
+    if (AppResponsive.isMobile(context)) {
+      return Row(
+        children: [
+          Expanded(
+            child: Text(
+              subtitle,
+              style: AppTextTheme.style(
+                size: 13,
+                weight: FontWeight.w700,
+                color: AppColorData.textSecondary,
+              ),
+            ),
+          ),
+          AppTonalButton(
+            label: vm.exporting ? 'Exporting…' : 'Export',
+            icon: Icons.file_download_outlined,
+            onPressed: vm.exporting ? null : export,
+          ),
+        ],
+      );
+    }
+    return PageHeader(
+      title: 'All Leads',
+      subtitle: subtitle,
+      actions: [
+        AppButton(
+          label: 'Export to Excel',
+          icon: Icons.file_download_outlined,
+          loading: vm.exporting,
+          onPressed: export,
+        ),
       ],
     );
   }

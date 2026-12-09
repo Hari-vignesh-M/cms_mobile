@@ -23,55 +23,66 @@ class InfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(9),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, size: 17, color: color),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final content = Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Text(
-                label,
-                style: AppTextTheme.style(
-                  size: 11,
-                  color: AppColorData.textHint,
-                ),
-              ),
-              const SizedBox(height: 3),
-              valueWidget ??
-                  Text(
-                    (value == null || value!.isEmpty) ? '—' : value!,
-                    style: AppTextTheme.style(
-                      size: 13,
-                      weight: FontWeight.w700,
-                      color: onTap != null
-                          ? AppColorData.primary
-                          : AppColorData.textPrimary,
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  gradient: AppGradients.fill(color),
+                  borderRadius: BorderRadius.circular(11),
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.28),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
                     ),
-                  ),
+                  ],
+                ),
+                child: Icon(icon, size: 18, color: Colors.white),
+              ),
+              const Spacer(),
+              if (onTap != null)
+                Icon(Icons.arrow_outward_rounded, size: 16, color: color),
             ],
           ),
-        ),
-        if (onTap != null)
-          const Icon(
-            Icons.arrow_outward_rounded,
-            size: 15,
-            color: AppColorData.textHint,
+          const SizedBox(height: 10),
+          Text(
+            label,
+            style: AppTextTheme.style(
+              size: 11,
+              weight: FontWeight.w600,
+              color: AppColorData.textHint,
+            ),
           ),
-      ],
+          const SizedBox(height: 3),
+          valueWidget ??
+              Text(
+                (value == null || value!.isEmpty) ? '—' : value!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextTheme.style(
+                  size: 13,
+                  weight: FontWeight.w800,
+                  color: onTap != null ? color : AppColorData.textPrimary,
+                ),
+              ),
+        ],
+      ),
     );
     if (onTap == null) return content;
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(16),
       onTap: onTap,
       child: content,
     );
@@ -83,7 +94,7 @@ class InfoGrid extends StatelessWidget {
   const InfoGrid({
     super.key,
     required this.children,
-    this.minColumnWidth = 240,
+    this.minColumnWidth = 150,
   });
 
   final List<Widget> children;
@@ -94,11 +105,11 @@ class InfoGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         final cols = c.maxWidth >= minColumnWidth * 2 ? 2 : 1;
-        const gap = 18.0;
+        const gap = 10.0;
         final w = (c.maxWidth - gap * (cols - 1)) / cols;
         return Wrap(
           spacing: gap,
-          runSpacing: 18,
+          runSpacing: 10,
           children: [for (final ch in children) SizedBox(width: w, child: ch)],
         );
       },

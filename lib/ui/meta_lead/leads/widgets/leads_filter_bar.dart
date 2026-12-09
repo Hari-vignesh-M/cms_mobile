@@ -170,6 +170,109 @@ class _LeadsFilterBarState extends State<LeadsFilterBar> {
       children: filterItems,
     );
 
+    if (mobile) {
+      final filterBtn = Stack(
+        clipBehavior: Clip.none,
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => setState(() => _showFilters = !_showFilters),
+            child: Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                gradient: _showFilters || _activeCount > 0
+                    ? AppGradients.primary
+                    : null,
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColorData.border),
+              ),
+              child: Icon(
+                Icons.tune_rounded,
+                size: 22,
+                color: _showFilters || _activeCount > 0
+                    ? Colors.white
+                    : AppColorData.primary,
+              ),
+            ),
+          ),
+          if (_activeCount > 0)
+            Positioned(
+              right: -4,
+              top: -4,
+              child: Container(
+                padding: const EdgeInsets.all(5),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFE11D48),
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  '$_activeCount',
+                  style: AppTextTheme.style(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 46,
+                  child: TextField(
+                    controller: _search,
+                    onChanged: vm.setSearch,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                    decoration: InputDecoration(
+                      hintText: 'Search name, email or phone',
+                      prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                      suffixIcon: _search.text.isEmpty
+                          ? null
+                          : IconButton(
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              onPressed: () {
+                                _search.clear();
+                                vm.setSearch('');
+                                setState(() {});
+                              },
+                            ),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              filterBtn,
+            ],
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            alignment: Alignment.topCenter,
+            child: _showFilters
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: AppCard(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [sort, const SizedBox(height: 10), filters],
+                      ),
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ],
+      );
+    }
+
     return SizedBox(
       width: double.infinity,
       child: AppCard(

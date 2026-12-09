@@ -89,28 +89,20 @@ class _DemoScheduleScreenState extends State<DemoScheduleScreen> {
           onRefresh: vm.reload,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.all(pad),
+            padding: EdgeInsets.fromLTRB(
+              pad,
+              pad,
+              pad,
+              pad + MediaQuery.paddingOf(context).bottom,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1500),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    PageHeader(
-                      title: 'Demo Schedule',
-                      subtitle: 'Upcoming and completed product demos',
-                      actions: [
-                        AppButton(
-                          label: 'Schedule Demo',
-                          compact: true,
-                          icon: Icons.add_rounded,
-                          onPressed: vm.state == ViewState.busy
-                              ? null
-                              : _schedule,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
+                    _header(vm),
+                    const SizedBox(height: 12),
                     if (vm.missedCount > 0) ...[
                       _MissedBanner(count: vm.missedCount),
                       const SizedBox(height: 16),
@@ -162,6 +154,43 @@ class _DemoScheduleScreenState extends State<DemoScheduleScreen> {
             right: 0,
             child: LinearProgressIndicator(minHeight: 3),
           ),
+      ],
+    );
+  }
+
+  Widget _header(MetaLeadDemoViewModel vm) {
+    final onAdd = vm.state == ViewState.busy ? null : _schedule;
+    if (AppResponsive.isMobile(context)) {
+      return Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Upcoming and completed demos',
+              style: AppTextTheme.style(
+                size: 13,
+                weight: FontWeight.w700,
+                color: AppColorData.textSecondary,
+              ),
+            ),
+          ),
+          AppTonalButton(
+            label: 'Schedule',
+            icon: Icons.add_rounded,
+            onPressed: onAdd,
+          ),
+        ],
+      );
+    }
+    return PageHeader(
+      title: 'Demo Schedule',
+      subtitle: 'Upcoming and completed product demos',
+      actions: [
+        AppButton(
+          label: 'Schedule Demo',
+          compact: true,
+          icon: Icons.add_rounded,
+          onPressed: onAdd,
+        ),
       ],
     );
   }
@@ -282,6 +311,36 @@ class _DemoCard extends StatelessWidget {
     'DEC',
   ];
 
+  Widget _info(IconData icon, String text, Color color) => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Row(
+      children: [
+        Container(
+          width: 24,
+          height: 24,
+          decoration: BoxDecoration(
+            gradient: AppGradients.fill(color),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, size: 13, color: Colors.white),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextTheme.style(
+              size: 12.5,
+              weight: FontWeight.w600,
+              color: AppColorData.textPrimary,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final color = demoStatusColor(demo);
@@ -348,21 +407,21 @@ class _DemoCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${AppFormat.time(demo.scheduledAt)} · ${demo.leadLocation}',
-                      style: AppTextTheme.style(
-                        size: 12,
-                        color: AppColorData.textSecondary,
-                      ),
+                    const SizedBox(height: 6),
+                    _info(
+                      Icons.schedule_rounded,
+                      AppFormat.time(demo.scheduledAt),
+                      AppColorData.info,
                     ),
-                    const SizedBox(height: 3),
-                    Text(
+                    _info(
+                      Icons.location_on_rounded,
+                      demo.leadLocation,
+                      const Color(0xFFEC4899),
+                    ),
+                    _info(
+                      Icons.support_agent_rounded,
                       'Conducted by ${demo.assignedTo}',
-                      style: AppTextTheme.style(
-                        size: 11,
-                        color: AppColorData.textHint,
-                      ),
+                      AppColorData.success,
                     ),
                   ],
                 ),

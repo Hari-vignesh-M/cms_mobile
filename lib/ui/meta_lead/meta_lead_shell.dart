@@ -139,10 +139,35 @@ class _MobileShellState extends State<_MobileShell>
                   showBack: location.startsWith('${RouterNames.metaLeads}/'),
                   onMenu: _menu.open,
                 ),
-                Expanded(child: CommonAppBarBackdrop(child: widget.child)),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      CommonAppBarBackdrop(
+                        child: MediaQuery.removePadding(
+                          context: context,
+                          removeBottom: true,
+                          child: MediaQuery(
+                            data: MediaQuery.of(context).copyWith(
+                              padding: MediaQuery.paddingOf(context).copyWith(
+                                bottom:
+                                    MediaQuery.paddingOf(context).bottom + 84,
+                              ),
+                            ),
+                            child: widget.child,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: MetaLeadBottomNav(location: location),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
-            bottomNavigationBar: MetaLeadBottomNav(location: location),
           ),
           SlideMenu(
             controller: _menu,
