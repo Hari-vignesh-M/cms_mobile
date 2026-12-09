@@ -19,6 +19,7 @@ class AppColorData {
   static const Color divider = Color(0xFFECEEF5);
   static const Color shadow = Color(0x141E1B4B);
 
+
   // ---- Text ---------------------------------------------------------------
   static const Color textPrimary = Color(0xFF1B1A3A);
   static const Color textSecondary = Color(0xFF5B5F7A);
