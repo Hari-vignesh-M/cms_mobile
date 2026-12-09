@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cms/common_widgets/button_widgets/common_elevated_button.dart';
 import 'package:cms/common_widgets/widgets/common_avatar.dart';
 import 'package:cms/common_widgets/widgets/common_card.dart';
 import 'package:cms/common_widgets/widgets/common_status_badge.dart';
@@ -169,43 +170,44 @@ class QuickActionsBar extends StatelessWidget {
   }
 
   Widget _wideButtons() {
-    Widget btn(
-      String label,
-      IconData icon,
-      VoidCallback onTap, {
-      bool primary = false,
-    }) {
-      final style = ButtonStyle(
-        minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
-      );
-      if (primary) {
-        return ElevatedButton.icon(
-          style: style,
-          onPressed: onTap,
-          icon: Icon(icon, size: 18),
-          label: Text(label),
-        );
-      }
-      return OutlinedButton.icon(
-        style: style.copyWith(
-          foregroundColor: const WidgetStatePropertyAll(AppColorData.primary),
-        ),
-        onPressed: onTap,
-        icon: Icon(icon, size: 18),
-        label: Text(label),
-      );
-    }
+    Widget tonal(String label, IconData icon, Color c, VoidCallback onTap) =>
+        AppTonalButton(label: label, icon: icon, color: c, onPressed: onTap);
 
     return Wrap(
       spacing: 10,
       runSpacing: 10,
       children: [
-        btn('Call Lead', Icons.call_rounded, onCall, primary: true),
-        btn('Send Email', Icons.mail_rounded, onEmail),
-        btn('Edit Lead', Icons.edit_rounded, onEdit),
-        btn('Schedule Demo', Icons.event_available_rounded, onSchedule),
-        btn('Add Follow-up', Icons.add_comment_rounded, onFollowUp),
-        btn('Update Status', Icons.swap_horiz_rounded, onStatus),
+        AppButton(
+          label: 'Call Lead',
+          icon: Icons.call_rounded,
+          color: AppColorData.success,
+          onPressed: onCall,
+        ),
+        tonal(
+          'Send Email',
+          Icons.mail_rounded,
+          const Color(0xFF0EA5E9),
+          onEmail,
+        ),
+        tonal('Edit Lead', Icons.edit_rounded, const Color(0xFFD97706), onEdit),
+        tonal(
+          'Schedule Demo',
+          Icons.event_available_rounded,
+          const Color(0xFF7C3AED),
+          onSchedule,
+        ),
+        tonal(
+          'Add Follow-up',
+          Icons.add_comment_rounded,
+          const Color(0xFFEC4899),
+          onFollowUp,
+        ),
+        tonal(
+          'Update Status',
+          Icons.swap_horiz_rounded,
+          AppColorData.primary,
+          onStatus,
+        ),
       ],
     );
   }

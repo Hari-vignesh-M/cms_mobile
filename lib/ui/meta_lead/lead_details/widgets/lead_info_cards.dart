@@ -22,6 +22,7 @@ class ContactInformationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SectionCard(
       title: 'Contact Information',
+      accent: const Color(0xFF0EA5E9),
       icon: Icons.contact_phone_rounded,
       child: InfoGrid(
         children: [
@@ -64,6 +65,7 @@ class BusinessRequirementsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SectionCard(
       title: 'Business Requirements',
+      accent: const Color(0xFF10B981),
       icon: Icons.business_center_rounded,
       child: InfoGrid(
         minColumnWidth: 180,
@@ -109,6 +111,7 @@ class LeadSourceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SectionCard(
       title: 'Lead Information',
+      accent: const Color(0xFFEC4899),
       icon: Icons.campaign_rounded,
       child: InfoGrid(
         children: [

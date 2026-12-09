@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cms/utils/components/color/app_color.dart';
 
-const String kAppFontFamily = 'Montserrat';
+final String kAppFontFamily = GoogleFonts.hankenGrotesk().fontFamily!;
 
-/// Montserrat typography used app-wide.
+/// Hanken Grotesk typography used app-wide.
 class AppTextTheme {
   AppTextTheme._();
 
   static TextTheme get textTheme {
-    final base = GoogleFonts.montserratTextTheme();
+    final base = GoogleFonts.hankenGroteskTextTheme();
     TextStyle s(TextStyle? b, double size, FontWeight w, Color c) =>
         (b ?? const TextStyle()).copyWith(
           fontSize: size,
@@ -98,7 +98,7 @@ class AppTextTheme {
     FontWeight weight = FontWeight.w500,
     Color color = AppColorData.textPrimary,
     double? height,
-  }) => GoogleFonts.montserrat(
+  }) => GoogleFonts.hankenGrotesk(
     fontSize: size,
     fontWeight: weight,
     color: color,

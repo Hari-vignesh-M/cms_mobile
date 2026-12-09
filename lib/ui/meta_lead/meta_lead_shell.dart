@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:cms/common_widgets/widgets/common_app_bar.dart';
 import 'package:cms/routes/router_name.dart';
+import 'package:cms/ui/meta_lead/widgets/slide_menu.dart';
 import 'package:cms/ui/meta_lead/widgets/meta_lead_bottom_nav.dart';
 import 'package:cms/ui/meta_lead/widgets/meta_lead_menu.dart';
 import 'package:cms/ui/meta_lead/widgets/meta_lead_mobile_header.dart';
+import 'package:cms/ui/meta_lead/widgets/meta_lead_mobile_menu.dart';
 import 'package:cms/ui/meta_lead/widgets/meta_lead_sidebar.dart';
 import 'package:cms/utils/components/color/app_color.dart';
 import 'package:cms/utils/components/theme/textstyle.dart';
@@ -68,42 +71,86 @@ class MetaLeadShell extends StatelessWidget {
       );
     }
 
-    return Scaffold(
-      backgroundColor: AppColorData.pageBg,
-      drawer: Drawer(
-        width: sidebarWidth,
-        backgroundColor: Colors.white,
-        child: Builder(
-          builder: (ctx) => MetaLeadSidebar(
-            location: location,
-            onNavigate: () => Navigator.of(ctx).maybePop(),
-          ),
-        ),
+    return _MobileShell(
+      location: location,
+      title: _pageTitle,
+      subtitle: _pageSubtitle,
+      child: child,
+    );
+  }
+}
+
+/// Phone frame: gradient app bar over a rounded sheet, floating bottom nav,
+/// and the sliding side menu on top.
+class _MobileShell extends StatefulWidget {
+  const _MobileShell({
+    required this.location,
+    required this.title,
+    required this.subtitle,
+    required this.child,
+  });
+
+  final String location;
+  final String title;
+  final String subtitle;
+  final Widget child;
+
+  @override
+  State<_MobileShell> createState() => _MobileShellState();
+}
+
+class _MobileShellState extends State<_MobileShell>
+    with SingleTickerProviderStateMixin {
+  late final SlideMenuController _menu = SlideMenuController(this);
+
+  @override
+  void dispose() {
+    _menu.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final location = widget.location;
+    final menuWidth = (MediaQuery.sizeOf(context).width * 0.74).clamp(
+      250.0,
+      310.0,
+    );
+    return AnimatedBuilder(
+      animation: _menu.animation,
+      // Back closes an open menu instead of leaving the screen.
+      builder: (context, child) => PopScope(
+        canPop: !_menu.isOpen,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _menu.close();
+        },
+        child: child!,
       ),
-      body: Column(
+      child: Stack(
         children: [
-          MetaLeadMobileHeader(
-            title: _pageTitle,
-            subtitle: _pageSubtitle,
-            isDashboard: location == RouterNames.metaLeadDashboard,
-            showBack: location.startsWith('${RouterNames.metaLeads}/'),
-          ),
-          // Blue behind the rounded top corners gives the "sheet over the
-          // app bar" look from the design.
-          Expanded(
-            child: ColoredBox(
-              color: MobileUi.blue,
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(22),
+          Scaffold(
+            backgroundColor: AppColorData.pageBg,
+            body: Column(
+              children: [
+                MetaLeadMobileHeader(
+                  title: widget.title,
+                  subtitle: widget.subtitle,
+                  isDashboard: location == RouterNames.metaLeadDashboard,
+                  showBack: location.startsWith('${RouterNames.metaLeads}/'),
+                  onMenu: _menu.open,
                 ),
-                child: ColoredBox(color: AppColorData.pageBg, child: child),
-              ),
+                Expanded(child: CommonAppBarBackdrop(child: widget.child)),
+              ],
             ),
+            bottomNavigationBar: MetaLeadBottomNav(location: location),
+          ),
+          SlideMenu(
+            controller: _menu,
+            width: menuWidth,
+            child: MetaLeadMobileMenu(location: location, onClose: _menu.close),
           ),
         ],
       ),
-      bottomNavigationBar: MetaLeadBottomNav(location: location),
     );
   }
 }

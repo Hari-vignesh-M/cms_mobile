@@ -14,7 +14,7 @@ Color demoStatusColor(LeadDemo d) {
   if (d.isMissed) return AppColorData.danger;
   switch (d.status) {
     case DemoStatus.scheduled:
-      return const Color(0xFF7C3AED);
+      return const Color(0xFFD97706);
     case DemoStatus.completed:
       return AppColorData.success;
     case DemoStatus.cancelled:
@@ -46,6 +46,7 @@ class LeadDemoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SectionCard(
       title: 'Demo Details',
+      accent: const Color(0xFF7C3AED),
       icon: Icons.slideshow_rounded,
       trailing: _hasActive
           ? null
@@ -172,21 +173,17 @@ class _DemoItem extends StatelessWidget {
               spacing: 10,
               runSpacing: 8,
               children: [
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 38),
-                  ),
+                AppTonalButton(
+                  label: 'Reschedule',
+                  icon: Icons.update_rounded,
+                  color: const Color(0xFFD97706),
                   onPressed: onReschedule,
-                  icon: const Icon(Icons.update_rounded, size: 17),
-                  label: const Text('Reschedule'),
                 ),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(0, 38),
-                  ),
+                AppTonalButton(
+                  label: 'Update status',
+                  icon: Icons.fact_check_rounded,
+                  color: AppColorData.success,
                   onPressed: onUpdateStatus,
-                  icon: const Icon(Icons.fact_check_rounded, size: 17),
-                  label: const Text('Update status'),
                 ),
               ],
             ),

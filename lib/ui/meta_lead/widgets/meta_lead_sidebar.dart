@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:cms/viewModel/session_view_model.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cms/ui/meta_lead/widgets/meta_lead_menu.dart';
-import 'package:cms/utils/commonFunctions/common_functions.dart';
 import 'package:cms/utils/components/color/app_color.dart';
 import 'package:cms/utils/components/theme/textstyle.dart';
 import 'package:cms/utils/constants/app_constant.dart';
@@ -165,7 +166,7 @@ class _MetaLeadSidebarState extends State<MetaLeadSidebar> {
             radius: 18,
             backgroundColor: AppColorData.primary,
             child: Text(
-              AppFormat.initials(AppConstant.currentUser),
+              context.watch<SessionViewModel>().initials,
               style: AppTextTheme.style(
                 size: 12,
                 weight: FontWeight.w700,
@@ -179,7 +180,7 @@ class _MetaLeadSidebarState extends State<MetaLeadSidebar> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppConstant.currentUser,
+                  context.watch<SessionViewModel>().userName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextTheme.style(

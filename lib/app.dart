@@ -4,6 +4,7 @@ import 'package:cms/routes/router_pages.dart';
 import 'package:cms/utils/components/theme/common_theme.dart';
 import 'package:cms/utils/constants/app_constant.dart';
 import 'package:cms/viewModel/meta_lead_view_model/meta_lead_dashboard_viewmodel.dart';
+import 'package:cms/viewModel/session_view_model.dart';
 import 'package:cms/viewModel/meta_lead_view_model/meta_lead_demo_viewmodel.dart';
 import 'package:cms/viewModel/meta_lead_view_model/meta_lead_detail_viewmodel.dart';
 import 'package:cms/viewModel/meta_lead_view_model/meta_lead_follow_up_viewmodel.dart';
@@ -16,6 +17,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider<SessionViewModel>(
+          create: (_) => SessionViewModel(),
+        ),
         ChangeNotifierProvider<MetaLeadDashboardViewModel>(
           create: (_) => MetaLeadDashboardViewModel(),
         ),
@@ -40,11 +44,11 @@ class MyApp extends StatelessWidget {
         builder: (context, child) {
           final mq = MediaQuery.of(context);
           if (mq.size.width >= 700) return child!;
-          // Phones: text a touch smaller than desktop, on top of the user's
+          // Phones: Hanken Grotesk renders small, so nudge text up slightly on top of the user's
           // own accessibility scale.
           return MediaQuery(
             data: mq.copyWith(
-              textScaler: _ScaledTextScaler(mq.textScaler, 0.92),
+              textScaler: _ScaledTextScaler(mq.textScaler, 1.05),
             ),
             child: child!,
           );

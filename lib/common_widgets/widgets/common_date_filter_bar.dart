@@ -1,32 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:cms/common_widgets/widgets/common_calendar_sheet.dart';
 import 'package:cms/common_widgets/widgets/common_dialog_shell.dart';
 import 'package:cms/data/models/meta_lead/lead_filter_model.dart';
 import 'package:cms/utils/commonFunctions/common_functions.dart';
 import 'package:cms/utils/components/color/app_color.dart';
 import 'package:cms/utils/components/theme/textstyle.dart';
 
-/// Opens the Material range picker themed to the app.
+/// Opens the common range calendar sheet.
 Future<DateTimeRange?> pickDateRange(
   BuildContext context, {
   LeadDateRange? initial,
 }) {
-  final now = DateTime.now();
-  return showDateRangePicker(
-    context: context,
-    firstDate: DateTime(now.year - 3),
-    lastDate: DateTime(now.year + 1),
-    initialDateRange: initial == null
+  return CommonCalendarSheet.pickRange(
+    context,
+    initial: initial == null
         ? null
         : DateTimeRange(start: initial.start, end: initial.end),
-    helpText: 'Select date range',
-    saveText: 'Apply',
-    builder: (ctx, child) => Theme(
-      data: Theme.of(ctx).copyWith(
-        colorScheme: Theme.of(ctx).colorScheme
-            .copyWith(primary: AppColorData.primary),
-      ),
-      child: child!,
-    ),
   );
 }
 
@@ -95,7 +84,8 @@ class _Chip extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? AppColorData.primary : Colors.white,
+          gradient: selected ? AppGradients.primary : null,
+          color: selected ? null : Colors.white,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
             color: selected ? AppColorData.primary : AppColorData.border,
@@ -245,9 +235,7 @@ class MobileRangeTabs extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: range.type == t
-                            ? MobileUi.orange
-                            : Colors.transparent,
+                        gradient: range.type == t ? AppGradients.primary : null,
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Text(

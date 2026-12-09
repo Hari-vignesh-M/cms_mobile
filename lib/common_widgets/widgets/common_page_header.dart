@@ -19,8 +19,8 @@ class PageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    // Phones show the page title in the blue app bar, so only the subtitle
-    // and the actions stay here.
+    // Phones show the title and subtitle in the app bar, so only
+    // the actions stay here.
     if (MediaQuery.sizeOf(context).width < 700 && leading == null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

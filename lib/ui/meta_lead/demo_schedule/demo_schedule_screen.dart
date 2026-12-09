@@ -102,6 +102,7 @@ class _DemoScheduleScreenState extends State<DemoScheduleScreen> {
                       actions: [
                         AppButton(
                           label: 'Schedule Demo',
+                          compact: true,
                           icon: Icons.add_rounded,
                           onPressed: vm.state == ViewState.busy
                               ? null
@@ -124,7 +125,7 @@ class _DemoScheduleScreenState extends State<DemoScheduleScreen> {
                             TabChipItem(
                               'Upcoming',
                               vm.countOf(DemoTab.upcoming),
-                              color: const Color(0xFF7C3AED),
+                              color: AppColorData.info,
                             ),
                             TabChipItem(
                               'Completed',
@@ -284,6 +285,7 @@ class _DemoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = demoStatusColor(demo);
+    final badge = _badgeColors(demo);
     final open = demo.status == DemoStatus.scheduled;
     return AppCard(
       padding: const EdgeInsets.all(16),
@@ -301,7 +303,7 @@ class _DemoCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [color, color.withValues(alpha: 0.75)],
+                    colors: badge,
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -342,7 +344,7 @@ class _DemoCard extends StatelessWidget {
                         style: AppTextTheme.style(
                           size: 14.5,
                           weight: FontWeight.w800,
-                          color: AppColorData.primary,
+                          color: AppColorData.textPrimary,
                         ),
                       ),
                     ),
@@ -397,31 +399,27 @@ class _DemoCard extends StatelessWidget {
           ],
           const SizedBox(height: 14),
           Wrap(
-            spacing: 10,
+            spacing: 8,
             runSpacing: 8,
             children: [
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38)),
+              AppTonalButton(
+                label: 'View lead',
+                icon: Icons.person_search_rounded,
+                color: AppColorData.info,
                 onPressed: onOpen,
-                icon: const Icon(Icons.person_search_rounded, size: 17),
-                label: const Text('View lead'),
               ),
               if (open) ...[
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 38),
-                  ),
+                AppTonalButton(
+                  label: 'Reschedule',
+                  icon: Icons.update_rounded,
+                  color: const Color(0xFFD97706),
                   onPressed: onReschedule,
-                  icon: const Icon(Icons.update_rounded, size: 17),
-                  label: const Text('Reschedule'),
                 ),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(0, 38),
-                  ),
+                AppTonalButton(
+                  label: 'Update status',
+                  icon: Icons.fact_check_rounded,
+                  color: AppColorData.success,
                   onPressed: onStatus,
-                  icon: const Icon(Icons.fact_check_rounded, size: 17),
-                  label: const Text('Update status'),
                 ),
               ],
             ],
@@ -429,5 +427,19 @@ class _DemoCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Gradient of the date badge: orange for upcoming demos, green once done,
+/// red when overdue for an update, grey when cancelled.
+List<Color> _badgeColors(LeadDemo d) {
+  if (d.isMissed) return const [Color(0xFFDC2626), Color(0xFFF97316)];
+  switch (d.status) {
+    case DemoStatus.scheduled:
+      return const [Color(0xFFF59E0B), Color(0xFFF97316)];
+    case DemoStatus.completed:
+      return const [Color(0xFF16A34A), Color(0xFF0D9488)];
+    case DemoStatus.cancelled:
+      return const [Color(0xFF94A3B8), Color(0xFF64748B)];
   }
 }

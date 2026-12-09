@@ -154,7 +154,8 @@ class _PageBtn extends StatelessWidget {
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            color: selected ? AppColorData.primary : Colors.white,
+            gradient: selected ? AppGradients.primary : null,
+            color: selected ? null : Colors.white,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: selected ? AppColorData.primary : AppColorData.border,

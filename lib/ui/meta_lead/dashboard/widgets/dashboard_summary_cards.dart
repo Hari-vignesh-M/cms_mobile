@@ -165,12 +165,12 @@ class _Overview extends StatelessWidget {
               children: [
                 Text(
                   'Lead Overview',
-                  style: AppTextTheme.style(size: 14, weight: FontWeight.w800),
+                  style: AppTextTheme.style(size: 20, weight: FontWeight.w800),
                 ),
                 Text(
                   'From new enquiries to conversions',
                   style: AppTextTheme.style(
-                    size: 10.5,
+                    size: 12.5,
                     color: AppColorData.textSecondary,
                   ),
                 ),
@@ -251,7 +251,7 @@ class _FigmaTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextTheme.style(
-                        size: large ? 10 : 8.5,
+                        size: large ? 14.5 : 12.5,
                         weight: FontWeight.w700,
                         color: AppColorData.textSecondary,
                       ),
@@ -260,7 +260,7 @@ class _FigmaTile extends StatelessWidget {
                     Text(
                       '${tile.value}',
                       style: AppTextTheme.style(
-                        size: 18,
+                        size: 22,
                         weight: FontWeight.w800,
                       ),
                     ),
@@ -268,7 +268,7 @@ class _FigmaTile extends StatelessWidget {
                     Text(
                       '${share.toStringAsFixed(0)}% of leads',
                       style: AppTextTheme.style(
-                        size: large ? 10.5 : 9,
+                        size: large ? 14.5 : 12,
                         weight: FontWeight.w700,
                         color: tile.color,
                       ),

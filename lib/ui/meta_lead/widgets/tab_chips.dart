@@ -40,7 +40,10 @@ class TabChips extends StatelessWidget {
               duration: const Duration(milliseconds: 160),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               decoration: BoxDecoration(
-                color: selected == i ? items[i].color : Colors.white,
+                gradient: selected == i
+                    ? AppGradients.fill(items[i].color)
+                    : null,
+                color: selected == i ? null : Colors.white,
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(
                   color: selected == i ? items[i].color : AppColorData.border,
@@ -104,8 +107,9 @@ class ListSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final phone = MediaQuery.sizeOf(context).width < 700;
     return SizedBox(
-      width: width,
+      width: phone ? double.infinity : width,
       height: 44,
       child: TextField(
         onChanged: onChanged,

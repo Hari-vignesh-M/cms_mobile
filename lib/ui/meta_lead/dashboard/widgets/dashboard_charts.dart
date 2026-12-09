@@ -39,6 +39,7 @@ class _StatusDonutCardState extends State<StatusDonutCard> {
 
     return SectionCard(
       title: 'Lead Status Distribution',
+      accent: const Color(0xFF7C3AED),
       subtitle: 'Share of leads by current status',
       icon: Icons.donut_large_rounded,
       child: d.totalLeads == 0
@@ -186,6 +187,7 @@ class MonthlyLeadsCard extends StatelessWidget {
 
     return SectionCard(
       title: 'Monthly Lead Generation',
+      accent: const Color(0xFF0EA5E9),
       subtitle: 'Leads captured in the last 6 months',
       icon: Icons.show_chart_rounded,
       trailing: Container(
@@ -319,6 +321,7 @@ class CampaignBarCard extends StatelessWidget {
 
     return SectionCard(
       title: 'Campaign-wise Lead Generation',
+      accent: const Color(0xFFEC4899),
       subtitle: 'Which Meta campaigns bring the most leads',
       icon: Icons.bar_chart_rounded,
       child: items.isEmpty
@@ -482,6 +485,7 @@ class ConversionOverviewCard extends StatelessWidget {
 
     return SectionCard(
       title: 'Lead Conversion Overview',
+      accent: const Color(0xFF10B981),
       subtitle: 'How leads move through the pipeline',
       icon: Icons.filter_alt_rounded,
       child: Column(

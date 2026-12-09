@@ -66,7 +66,7 @@ class _Row extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextTheme.style(
-                      size: 13,
+                      size: 18,
                       weight: FontWeight.w700,
                     ),
                   ),
@@ -76,7 +76,7 @@ class _Row extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextTheme.style(
-                      size: 11.5,
+                      size: 13.5,
                       color: AppColorData.textSecondary,
                     ),
                   ),
@@ -108,6 +108,7 @@ class UpcomingDemosCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SectionCard(
       title: 'Upcoming Demo Schedules',
+      accent: const Color(0xFFF59E0B),
       icon: Icons.event_available_rounded,
       trailing: _ViewAll(onTap: onViewAll),
       child: demos.isEmpty
@@ -170,6 +171,7 @@ class PendingFollowUpsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SectionCard(
       title: 'Pending Follow-ups',
+      accent: const Color(0xFFEC4899),
       icon: Icons.notifications_active_rounded,
       trailing: _ViewAll(onTap: onViewAll),
       child: followUps.isEmpty
@@ -236,6 +238,7 @@ class RecentLeadsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SectionCard(
       title: 'Recently Added Leads',
+      accent: const Color(0xFF0EA5E9),
       icon: Icons.person_add_alt_1_rounded,
       trailing: _ViewAll(onTap: onViewAll),
       child: leads.isEmpty

@@ -5,7 +5,7 @@ import 'package:cms/utils/components/color/app_color.dart';
 import 'package:cms/utils/components/theme/textstyle.dart';
 
 /// Phone bottom navigation (Figma): a floating white pill. Idle tabs are grey
-/// outline icons; the selected tab is a blue pill with a white icon + label.
+/// outline icons; the selected tab is a teal gradient pill with a white icon + label.
 class MetaLeadBottomNav extends StatelessWidget {
   const MetaLeadBottomNav({super.key, required this.location});
 
@@ -74,7 +74,7 @@ class _NavTab extends StatelessWidget {
           height: 38,
           padding: EdgeInsets.symmetric(horizontal: selected ? 13 : 11),
           decoration: BoxDecoration(
-            color: selected ? MobileUi.blue : Colors.transparent,
+            gradient: selected ? AppGradients.primary : null,
             borderRadius: BorderRadius.circular(19),
             boxShadow: selected
                 ? [

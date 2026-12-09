@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:cms/viewModel/session_view_model.dart';
+import 'package:cms/common_widgets/widgets/common_calendar_sheet.dart';
 import 'package:cms/common_widgets/button_widgets/common_elevated_button.dart';
 import 'package:cms/common_widgets/widgets/common_date_filter_bar.dart';
 import 'package:cms/common_widgets/widgets/common_dialog_shell.dart';
@@ -6,7 +9,6 @@ import 'package:cms/common_widgets/widgets/common_dropdown.dart';
 import 'package:cms/common_widgets/widgets/common_text_form_field.dart';
 import 'package:cms/data/models/meta_lead/meta_lead_model.dart';
 import 'package:cms/utils/commonFunctions/common_functions.dart';
-import 'package:cms/utils/constants/app_constant.dart';
 
 typedef FollowUpInput = ({
   String leadId,
@@ -58,8 +60,8 @@ class _FollowUpDialogState extends State<_FollowUpDialog> {
     final preferred = widget.lead?.assignedTo;
     _assignee = (preferred != null && widget.team.contains(preferred))
         ? preferred
-        : (widget.team.contains(AppConstant.currentUser)
-              ? AppConstant.currentUser
+        : (widget.team.contains(context.read<SessionViewModel>().userName)
+              ? context.read<SessionViewModel>().userName
               : widget.team.first);
   }
 
@@ -71,11 +73,12 @@ class _FollowUpDialogState extends State<_FollowUpDialog> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final d = await showDatePicker(
-      context: context,
-      initialDate: _next ?? now,
+    final d = await CommonCalendarSheet.pickDate(
+      context,
+      title: 'Next follow-up date',
+      initial: _next,
       firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: DateTime(now.year + 2),
+      lastDate: DateTime(now.year + 2, 12, 31),
     );
     if (d != null) setState(() => _next = d);
   }

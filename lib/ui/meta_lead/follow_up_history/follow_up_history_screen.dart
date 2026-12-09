@@ -99,6 +99,7 @@ class _FollowUpHistoryScreenState extends State<FollowUpHistoryScreen> {
                       actions: [
                         AppButton(
                           label: 'Add Follow-up',
+                          compact: true,
                           icon: Icons.add_comment_rounded,
                           onPressed: vm.isBusy ? null : _add,
                         ),
@@ -115,7 +116,7 @@ class _FollowUpHistoryScreenState extends State<FollowUpHistoryScreen> {
                             TabChipItem(
                               'Pending',
                               vm.countOf(FollowUpTab.pending),
-                              color: AppColorData.accent,
+                              color: const Color(0xFFD97706),
                             ),
                             TabChipItem(
                               'Overdue',
@@ -213,180 +214,223 @@ class _FollowUpCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final f = followUp;
     final overdue = f.isOverdue();
+    final tone = _FollowUpTone.of(f, overdue);
     return AppCard(
-      padding: const EdgeInsets.all(16),
-      borderColor: overdue
-          ? AppColorData.danger.withValues(alpha: 0.45)
-          : AppColorData.border,
-      color: overdue
-          ? AppColorData.danger.withValues(alpha: 0.03)
-          : Colors.white,
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final wide = c.maxWidth >= 720;
-          final info = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: 10,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  InkWell(
-                    onTap: onOpen,
-                    child: Text(
-                      f.leadName,
-                      style: AppTextTheme.style(
-                        size: 14.5,
-                        weight: FontWeight.w800,
-                        color: AppColorData.primary,
+      padding: EdgeInsets.zero,
+      borderColor: tone.border,
+      color: tone.tint,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(21, 16, 16, 16),
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final wide = c.maxWidth >= 720;
+                  final info = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          InkWell(
+                            onTap: onOpen,
+                            child: Text(
+                              f.leadName,
+                              style: AppTextTheme.style(
+                                size: 14.5,
+                                weight: FontWeight.w800,
+                                color: AppColorData.primary,
+                              ),
+                            ),
+                          ),
+                          if (overdue)
+                            const StatusBadge(
+                              label: 'Overdue',
+                              color: AppColorData.danger,
+                              dense: true,
+                              filled: true,
+                            )
+                          else if (f.isCompleted)
+                            const StatusBadge(
+                              label: 'Completed',
+                              color: AppColorData.success,
+                              icon: Icons.check_circle_rounded,
+                              dense: true,
+                            )
+                          else if (f.isPending)
+                            const StatusBadge(
+                              label: 'Pending',
+                              color: AppColorData.accent,
+                              dense: true,
+                            ),
+                        ],
                       ),
-                    ),
-                  ),
-                  if (overdue)
-                    const StatusBadge(
-                      label: 'Overdue',
-                      color: AppColorData.danger,
-                      dense: true,
-                      filled: true,
-                    )
-                  else if (f.isCompleted)
-                    const StatusBadge(
-                      label: 'Completed',
-                      color: AppColorData.success,
-                      icon: Icons.check_circle_rounded,
-                      dense: true,
-                    )
-                  else if (f.isPending)
-                    const StatusBadge(
-                      label: 'Pending',
-                      color: AppColorData.accent,
-                      dense: true,
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                f.remarks,
-                style: AppTextTheme.style(
-                  size: 12.5,
-                  color: AppColorData.textPrimary,
-                  height: 1.45,
-                ),
-              ),
-              if (f.isCompleted && (f.completionRemarks ?? '').isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(
-                  'Outcome: ${f.completionRemarks}',
-                  style: AppTextTheme.style(
-                    size: 11.5,
-                    color: AppColorData.textSecondary,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 16,
-                runSpacing: 4,
-                children: [
-                  _meta(Icons.person_rounded, 'Assigned to ${f.assignedTo}'),
-                  _meta(
-                    Icons.edit_calendar_rounded,
-                    'Logged by ${f.createdBy} · ${AppFormat.dateTime(f.createdAt)}',
-                  ),
-                ],
-              ),
-            ],
-          );
-
-          final side = Column(
-            crossAxisAlignment: wide
-                ? CrossAxisAlignment.end
-                : CrossAxisAlignment.start,
-            children: [
-              if (f.nextFollowUpDate != null && !f.isCompleted) ...[
-                Text(
-                  'NEXT FOLLOW-UP',
-                  style: AppTextTheme.style(
-                    size: 10,
-                    weight: FontWeight.w700,
-                    color: AppColorData.textHint,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  AppFormat.friendlyDate(f.nextFollowUpDate!),
-                  style: AppTextTheme.style(
-                    size: 15,
-                    weight: FontWeight.w800,
-                    color: overdue ? AppColorData.danger : AppColorData.primary,
-                  ),
-                ),
-                Text(
-                  AppFormat.date(f.nextFollowUpDate!),
-                  style: AppTextTheme.style(
-                    size: 11,
-                    color: AppColorData.textHint,
-                  ),
-                ),
-                const SizedBox(height: 10),
-              ],
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 38),
-                    ),
-                    onPressed: onOpen,
-                    icon: const Icon(Icons.person_search_rounded, size: 17),
-                    label: const Text('View lead'),
-                  ),
-                  if (f.isPending)
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(0, 38),
-                        backgroundColor: AppColorData.success,
+                      const SizedBox(height: 8),
+                      Text(
+                        f.remarks,
+                        style: AppTextTheme.style(
+                          size: 12.5,
+                          color: AppColorData.textPrimary,
+                          height: 1.45,
+                        ),
                       ),
-                      onPressed: onComplete,
-                      icon: const Icon(Icons.check_rounded, size: 17),
-                      label: const Text('Mark done'),
-                    ),
-                ],
-              ),
-            ],
-          );
+                      if (f.isCompleted &&
+                          (f.completionRemarks ?? '').isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'Outcome: ${f.completionRemarks}',
+                          style: AppTextTheme.style(
+                            size: 11.5,
+                            color: AppColorData.textSecondary,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 4,
+                        children: [
+                          _meta(
+                            Icons.person_rounded,
+                            'Assigned to ${f.assignedTo}',
+                          ),
+                          _meta(
+                            Icons.edit_calendar_rounded,
+                            'Logged by ${f.createdBy} · ${AppFormat.dateTime(f.createdAt)}',
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
 
-          final avatar = InitialsAvatar(name: f.leadName, size: 44);
-          if (wide) {
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                avatar,
-                const SizedBox(width: 14),
-                Expanded(child: info),
-                const SizedBox(width: 20),
-                side,
-              ],
-            );
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  avatar,
-                  const SizedBox(width: 12),
-                  Expanded(child: info),
-                ],
+                  final side = Column(
+                    crossAxisAlignment: wide
+                        ? CrossAxisAlignment.end
+                        : CrossAxisAlignment.start,
+                    children: [
+                      if (f.nextFollowUpDate != null && !f.isCompleted) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                tone.color.withValues(alpha: 0.14),
+                                tone.color.withValues(alpha: 0.04),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: tone.color.withValues(alpha: 0.25),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: wide
+                                ? CrossAxisAlignment.end
+                                : CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'NEXT FOLLOW-UP',
+                                style: AppTextTheme.style(
+                                  size: 10,
+                                  weight: FontWeight.w700,
+                                  color: AppColorData.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                AppFormat.friendlyDate(f.nextFollowUpDate!),
+                                style: AppTextTheme.style(
+                                  size: 15,
+                                  weight: FontWeight.w800,
+                                  color: tone.color,
+                                ),
+                              ),
+                              Text(
+                                AppFormat.date(f.nextFollowUpDate!),
+                                style: AppTextTheme.style(
+                                  size: 11,
+                                  color: AppColorData.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          AppTonalButton(
+                            label: 'View lead',
+                            icon: Icons.person_search_rounded,
+                            color: AppColorData.info,
+                            onPressed: onOpen,
+                          ),
+                          if (f.isPending)
+                            AppTonalButton(
+                              label: 'Mark done',
+                              icon: Icons.check_rounded,
+                              color: AppColorData.success,
+                              onPressed: onComplete,
+                            ),
+                        ],
+                      ),
+                    ],
+                  );
+
+                  final avatar = InitialsAvatar(name: f.leadName, size: 44);
+                  if (wide) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        avatar,
+                        const SizedBox(width: 14),
+                        Expanded(child: info),
+                        const SizedBox(width: 20),
+                        side,
+                      ],
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          avatar,
+                          const SizedBox(width: 12),
+                          Expanded(child: info),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      side,
+                    ],
+                  );
+                },
               ),
-              const SizedBox(height: 14),
-              side,
-            ],
-          );
-        },
+            ),
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: 5,
+              child: DecoratedBox(
+                decoration: BoxDecoration(gradient: tone.gradient),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -407,4 +451,46 @@ class _FollowUpCard extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Per-state look of a follow-up card: accent colour, its gradient (stripe),
+/// a soft tint for the card and a matching border.
+class _FollowUpTone {
+  const _FollowUpTone(this.color, this.end, this.tint, this.border);
+
+  final Color color;
+  final Color end;
+  final Color tint;
+  final Color border;
+
+  LinearGradient get gradient => LinearGradient(
+    colors: [color, end],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+
+  static _FollowUpTone of(LeadFollowUp f, bool overdue) {
+    if (overdue) {
+      return _FollowUpTone(
+        AppColorData.danger,
+        const Color(0xFFF97316),
+        const Color(0xFFFFF5F3),
+        AppColorData.danger.withValues(alpha: 0.35),
+      );
+    }
+    if (f.isCompleted) {
+      return _FollowUpTone(
+        AppColorData.success,
+        const Color(0xFF0D9488),
+        const Color(0xFFF1FAF5),
+        AppColorData.success.withValues(alpha: 0.30),
+      );
+    }
+    return _FollowUpTone(
+      AppColorData.primary,
+      const Color(0xFF0EA5E9),
+      const Color(0xFFF1F8FB),
+      AppColorData.primary.withValues(alpha: 0.25),
+    );
+  }
 }

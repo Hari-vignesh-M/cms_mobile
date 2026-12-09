@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cms/common_widgets/button_widgets/common_elevated_button.dart';
 import 'package:cms/common_widgets/widgets/common_avatar.dart';
 import 'package:cms/common_widgets/widgets/common_card.dart';
 import 'package:cms/common_widgets/widgets/common_status_badge.dart';
@@ -110,25 +111,33 @@ class LeadCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(0, 42),
-                  ),
+                child: AppButton(
+                  label: 'Call Lead',
+                  icon: Icons.call_rounded,
+                  color: AppColorData.success,
+                  expand: true,
+                  compact: true,
                   onPressed: () => actions.onCall(lead),
-                  icon: const Icon(Icons.call_rounded, size: 17),
-                  label: const Text('Call Lead'),
                 ),
               ),
               const SizedBox(width: 6),
               IconButton(
                 tooltip: 'View details',
                 onPressed: () => actions.onOpen(lead),
-                icon: const Icon(Icons.visibility_outlined, size: 20),
+                icon: const Icon(
+                  Icons.visibility_outlined,
+                  size: 20,
+                  color: AppColorData.info,
+                ),
               ),
               IconButton(
                 tooltip: 'Edit lead',
                 onPressed: () => actions.onEdit(lead),
-                icon: const Icon(Icons.edit_outlined, size: 20),
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  size: 20,
+                  color: Color(0xFFD97706),
+                ),
               ),
               LeadStatusMenu(
                 lead: lead,

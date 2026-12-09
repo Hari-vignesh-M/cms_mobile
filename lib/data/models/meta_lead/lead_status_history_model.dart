@@ -21,4 +21,27 @@ class LeadStatusHistory {
   final DateTime changedAt;
   final String changedBy;
   final String remarks;
+
+  factory LeadStatusHistory.fromJson(Map<String, dynamic> json) =>
+      LeadStatusHistory(
+        id: json['id'].toString(),
+        leadId: json['leadId'].toString(),
+        fromStatus: json['fromStatus'] == null
+            ? null
+            : LeadStatus.fromName(json['fromStatus'] as String?),
+        toStatus: LeadStatus.fromName(json['toStatus'] as String?),
+        changedAt: DateTime.parse(json['changedAt'] as String),
+        changedBy: json['changedBy'] as String? ?? '',
+        remarks: json['remarks'] as String? ?? '',
+      );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'leadId': leadId,
+    'fromStatus': fromStatus?.name,
+    'toStatus': toStatus.name,
+    'changedAt': changedAt.toIso8601String(),
+    'changedBy': changedBy,
+    'remarks': remarks,
+  };
 }

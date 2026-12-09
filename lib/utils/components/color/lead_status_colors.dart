@@ -9,7 +9,7 @@ extension LeadStatusUi on LeadStatus {
       case LeadStatus.newLead:
         return const Color(0xFF2563EB);
       case LeadStatus.contacted:
-        return const Color(0xFF0891B2);
+        return const Color(0xFF0D9488);
       case LeadStatus.followUpRequired:
         return const Color(0xFFD97706);
       case LeadStatus.demoScheduled:

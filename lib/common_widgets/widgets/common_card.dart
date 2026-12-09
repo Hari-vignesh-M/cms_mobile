@@ -60,6 +60,7 @@ class SectionCard extends StatelessWidget {
     this.trailing,
     this.subtitle,
     this.padding,
+    this.accent,
   });
 
   final String title;
@@ -70,6 +71,10 @@ class SectionCard extends StatelessWidget {
 
   /// Defaults to 14 on phones and 20 elsewhere.
   final EdgeInsetsGeometry? padding;
+
+  /// Colour of the icon tile (defaults to the brand colour). Give each card
+  /// on a screen its own accent so the page is not one flat colour.
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
@@ -87,10 +92,10 @@ class SectionCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColorData.primarySoft,
+                    gradient: AppGradients.fill(accent ?? AppColorData.primary),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(icon, size: 18, color: AppColorData.primary),
+                  child: Icon(icon, size: 18, color: Colors.white),
                 ),
                 const SizedBox(width: 10),
               ],
@@ -101,7 +106,7 @@ class SectionCard extends StatelessWidget {
                     Text(
                       title,
                       style: text.titleLarge?.copyWith(
-                        color: AppColorData.primary,
+                        color: AppColorData.textPrimary,
                       ),
                     ),
                     if (subtitle case final s?) Text(s, style: text.bodySmall),

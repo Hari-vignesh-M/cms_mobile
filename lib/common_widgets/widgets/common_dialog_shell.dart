@@ -39,10 +39,10 @@ class DialogShell extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(9),
                       decoration: BoxDecoration(
-                        color: AppColorData.primarySoft,
+                        gradient: AppGradients.primary,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(icon, size: 20, color: AppColorData.primary),
+                      child: Icon(icon, size: 20, color: Colors.white),
                     ),
                     const SizedBox(width: 12),
                   ],

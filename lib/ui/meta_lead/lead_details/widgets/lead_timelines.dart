@@ -31,9 +31,11 @@ class LeadFollowUpCard extends StatelessWidget {
 
     return SectionCard(
       title: 'Follow-ups',
+      accent: const Color(0xFFF59E0B),
       subtitle: pending.isEmpty ? null : '${pending.length} pending',
       icon: Icons.notifications_active_rounded,
-      trailing: AppOutlineButton(
+      trailing: AppTonalButton(
+        color: const Color(0xFFD97706),
         label: 'Add',
         icon: Icons.add_rounded,
         onPressed: onAdd,
@@ -143,17 +145,11 @@ class _PendingBanner extends StatelessWidget {
           const SizedBox(height: 4),
           MetaCaption('Assigned to ${followUp.assignedTo}'),
           const SizedBox(height: 10),
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 36),
-              foregroundColor: AppColorData.success,
-              side: BorderSide(
-                color: AppColorData.success.withValues(alpha: 0.5),
-              ),
-            ),
+          AppTonalButton(
+            label: 'Mark as done',
+            icon: Icons.check_circle_outline_rounded,
+            color: AppColorData.success,
             onPressed: onComplete,
-            icon: const Icon(Icons.check_circle_outline_rounded, size: 17),
-            label: const Text('Mark as done'),
           ),
         ],
       ),
@@ -237,6 +233,7 @@ class StatusHistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SectionCard(
       title: 'Status History',
+      accent: const Color(0xFF6366F1),
       subtitle: 'Every change with who made it and when',
       icon: Icons.history_rounded,
       child: history.isEmpty
