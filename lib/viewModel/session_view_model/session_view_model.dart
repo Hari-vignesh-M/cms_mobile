@@ -17,10 +17,20 @@ class SessionViewModel extends BaseViewModel {
   String get initials => AppFormat.initials(_session.user.name);
   bool get isSignedIn => _session.isSignedIn;
 
-  /// Clears the session. The router should redirect to login afterwards once
-  /// a login screen exists.
-  void signOut() {
-    _session.signOut();
+  /// Loads the session saved on the device. Returns true when someone is
+  /// still signed in (splash then goes straight to home).
+  Future<bool> restoreSession() async {
+    await _session.restore();
+    notify();
+    return _session.isSignedIn;
+  }
+
+  /// Re-reads the user after login so menus show the new name.
+  void refresh() => notify();
+
+  /// Clears the saved session. The caller then routes to the login screen.
+  Future<void> signOut() async {
+    await _session.signOut();
     notify();
   }
 }

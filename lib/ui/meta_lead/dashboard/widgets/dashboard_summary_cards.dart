@@ -222,6 +222,12 @@ class _FigmaTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = _lookFor(tile.status);
     final share = total == 0 ? 0 : (tile.value / total * 100);
+    // Grow with the phone's font size (the app itself renders at 1.05x) so
+    // large accessibility text never overflows the tile.
+    final textScale = (MediaQuery.textScalerOf(context).scale(100) / 105).clamp(
+      1.0,
+      1.8,
+    );
     return Material(
       color: look.bg,
       borderRadius: BorderRadius.circular(12),
@@ -229,7 +235,7 @@ class _FigmaTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: SizedBox(
-          height: large ? 104 : 82,
+          height: (large ? 104 : 82) * textScale + 20 * (textScale - 1),
           child: Stack(
             children: [
               Positioned(
@@ -259,6 +265,8 @@ class _FigmaTile extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       '${tile.value}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTextTheme.style(
                         size: 22,
                         weight: FontWeight.w800,
@@ -267,6 +275,8 @@ class _FigmaTile extends StatelessWidget {
                     const Spacer(),
                     Text(
                       '${share.toStringAsFixed(0)}% of leads',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTextTheme.style(
                         size: large ? 14.5 : 12,
                         weight: FontWeight.w700,

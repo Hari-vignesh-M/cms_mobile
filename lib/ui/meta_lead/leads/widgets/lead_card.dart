@@ -122,11 +122,15 @@ class LeadCard extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                Text(
-                                  '  ·  ${AppFormat.date(lead.createdAt)}',
-                                  style: AppTextTheme.style(
-                                    size: 12,
-                                    color: AppColorData.textHint,
+                                Flexible(
+                                  child: Text(
+                                    '  ·  ${AppFormat.date(lead.createdAt)}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTextTheme.style(
+                                      size: 12,
+                                      color: AppColorData.textHint,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -135,7 +139,10 @@ class LeadCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      LeadStatusBadge(lead.status, dense: true),
+                      // Shrinks (with ellipsis) before it can squeeze the name.
+                      Flexible(
+                        child: LeadStatusBadge(lead.status, dense: true),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),

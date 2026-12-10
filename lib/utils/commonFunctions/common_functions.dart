@@ -30,6 +30,17 @@ class AppFormat {
     return date(d);
   }
 
+  /// "Just now", "5 min ago", "3 h ago", "2 days ago", then a date.
+  static String timeAgo(DateTime d, {DateTime? now}) {
+    final diff = (now ?? DateTime.now()).difference(d);
+    if (diff.isNegative || diff.inMinutes < 1) return 'Just now';
+    if (diff.inHours < 1) return '${diff.inMinutes} min ago';
+    if (diff.inDays < 1) return '${diff.inHours} h ago';
+    if (diff.inDays == 1) return 'Yesterday';
+    if (diff.inDays < 7) return '${diff.inDays} days ago';
+    return date(d);
+  }
+
   static String initials(String name) {
     final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
     if (parts.isEmpty) return '?';
@@ -92,6 +103,12 @@ class AppLauncher {
     );
   }
 
+  /// Opens the place in the maps app (Google Maps in the browser as fallback).
+  static Future<LaunchResult> maps(String place) => _launch(
+    Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': place}),
+    'No maps app is available on this device.',
+  );
+
   static Future<LaunchResult> sms(String phone) async {
     final number = sanitizePhone(phone);
     if (number.isEmpty) {
@@ -132,6 +149,38 @@ class Validators {
     return (digits.length >= 10 && digits.length <= 15)
         ? null
         : 'Enter a valid contact number';
+  }
+
+  /// Login id: a valid email, or a 10-digit mobile number (optionally with
+  /// +91 / 0 in front).
+  static String? emailOrPhone(String? v) {
+    final value = v?.trim() ?? '';
+    if (value.isEmpty) return 'Enter your email or phone number';
+    if (value.contains('@') || RegExp(r'[A-Za-z]').hasMatch(value)) {
+      return email(value) == null ? null : 'Enter a valid email address';
+    }
+    if (!RegExp(r'^[0-9+\-\s()]+$').hasMatch(value)) {
+      return 'Enter a valid email or phone number';
+    }
+    var digits = value.replaceAll(RegExp(r'\D'), '');
+    if (digits.length == 12 && digits.startsWith('91')) {
+      digits = digits.substring(2);
+    } else if (digits.length == 11 && digits.startsWith('0')) {
+      digits = digits.substring(1);
+    }
+    return digits.length == 10 ? null : 'Enter a valid 10-digit phone number';
+  }
+
+  /// New password rules: 8+ characters with a letter and a number.
+  static String? newPassword(String? v) {
+    final value = v ?? '';
+    if (value.isEmpty) return 'Enter a new password';
+    if (value.length < 8) return 'Use at least 8 characters';
+    if (!RegExp(r'[A-Za-z]').hasMatch(value) ||
+        !RegExp(r'\d').hasMatch(value)) {
+      return 'Use letters and numbers';
+    }
+    return null;
   }
 
   static String? positiveInt(String? v, String label) {

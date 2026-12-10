@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:cms/viewModel/session_view_model.dart';
+import 'package:cms/viewModel/session_view_model/session_view_model.dart';
 import 'package:cms/common_widgets/widgets/common_calendar_sheet.dart';
 import 'package:cms/common_widgets/button_widgets/common_elevated_button.dart';
 import 'package:cms/common_widgets/widgets/common_date_filter_bar.dart';

@@ -84,7 +84,9 @@ class _Row extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            trailing,
+            // Never wider than the title column, so long dates or large
+            // text can't push the row off-screen.
+            Flexible(child: trailing),
           ],
         ),
       ),

@@ -100,8 +100,12 @@ class LeadsPagination extends StatelessWidget {
         if (c.maxWidth < 700) {
           return Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // Wraps to two lines on narrow phones / large text.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
                 children: [summary, size],
               ),
               const SizedBox(height: 12),
