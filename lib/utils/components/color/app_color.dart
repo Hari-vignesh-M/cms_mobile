@@ -26,6 +26,7 @@ class AppColorData {
 
   // ---- Semantic -----------------------------------------------------------
   static const Color success = Color(0xFF16A34A);
+  static const Color callButton = Color(0xFF599F5A);
   static const Color warning = Color(0xFFF59E0B);
   static const Color danger = Color(0xFFDC2626);
   static const Color info = Color(0xFF2563EB);

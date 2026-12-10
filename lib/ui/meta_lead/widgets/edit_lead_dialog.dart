@@ -101,6 +101,14 @@ class _EditLeadDialogState extends State<_EditLeadDialog> {
                     ],
                   )
                 : Column(children: [a, gap, b]);
+            Widget side(Widget a, Widget b) => Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: a),
+                const SizedBox(width: 12),
+                Expanded(child: b),
+              ],
+            );
             return Column(
               children: [
                 AppTextField(
@@ -143,7 +151,7 @@ class _EditLeadDialogState extends State<_EditLeadDialog> {
                   validator: (v) => Validators.required(v, 'Location'),
                 ),
                 gap,
-                pair(
+                side(
                   AppTextField(
                     label: 'No. of rooms',
                     controller: _rooms,

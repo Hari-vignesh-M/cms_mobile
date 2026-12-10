@@ -18,7 +18,7 @@ ThemeData buildAppTheme() {
 
   final textTheme = AppTextTheme.textTheme;
   final inputBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(10),
+    borderRadius: BorderRadius.circular(14),
     borderSide: const BorderSide(color: AppColorData.border),
   );
 
@@ -53,12 +53,14 @@ ThemeData buildAppTheme() {
     dialogTheme: DialogThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
       titleTextStyle: textTheme.titleLarge,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
+      prefixIconColor: AppColorData.primaryLight,
+      suffixIconColor: AppColorData.textSecondary,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       hintStyle: textTheme.bodyMedium?.copyWith(color: AppColorData.textHint),

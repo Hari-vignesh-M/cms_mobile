@@ -11,13 +11,18 @@ import 'package:cms/data/repositories/meta_lead/meta_lead_repo.dart';
 import 'package:cms/services/session/session_service.dart';
 import 'package:cms/utils/exception/generic_exception.dart';
 
-/// In-memory [MetaLeadRepository] backed by [MetaLeadDummyData].
+/// In-memory implementation of [MetaLeadRepository] (placeholder data).
 ///
-/// Async and exception based like an API client, so view models do not change
-/// when a real implementation replaces it. Registered as a singleton so every
-/// screen sees the same data; [changes] ticks after every write.
+/// For now it is backed by in-memory dummy data ([MetaLeadDummyData]) but the
+/// public surface is async and exception based, exactly like an API client, so
+/// the view models do not change when the real endpoints are plugged in.
+///
+/// It is registered as a singleton so every screen sees the same data, and
+/// [changes] ticks after every write so loaded screens can refresh themselves.
 class MetaLeadDummyRepository implements MetaLeadRepository {
-  MetaLeadDummyRepository({required this._session}) {
+  // ignore: prefer_initializing_formals
+  MetaLeadDummyRepository({required SessionService session})
+    : _session = session {
     final store = MetaLeadDummyData.generate();
     _leads = store.leads;
     _followUps = store.followUps;
@@ -25,10 +30,6 @@ class MetaLeadDummyRepository implements MetaLeadRepository {
     _history = store.history;
     _seq = store.sequence;
   }
-
-  final SessionService _session;
-
-  String get _by => _session.user.name;
 
   static const Duration _latency = Duration(milliseconds: 350);
 
@@ -41,6 +42,8 @@ class MetaLeadDummyRepository implements MetaLeadRepository {
   /// Incremented after every successful write.
   @override
   final ValueNotifier<int> changes = ValueNotifier<int>(0);
+
+  final SessionService _session;
 
   @override
   List<String> get teamMembers => MetaLeadDummyData.team;
@@ -273,7 +276,7 @@ class MetaLeadDummyRepository implements MetaLeadRepository {
     if (lead.status == to) {
       throw ValidationException('Lead is already marked as "${to.label}".');
     }
-    _applyStatus(leadId, to, remarks.trim(), _by);
+    _applyStatus(leadId, to, remarks.trim(), _session.user.name);
     _commit();
     return _lead(leadId);
   });
@@ -302,7 +305,7 @@ class MetaLeadDummyRepository implements MetaLeadRepository {
       leadName: lead.name,
       remarks: remarks.trim(),
       createdAt: DateTime.now(),
-      createdBy: _by,
+      createdBy: _session.user.name,
       assignedTo: assignedTo,
       nextFollowUpDate: nextDate == null
           ? null
@@ -366,7 +369,12 @@ class MetaLeadDummyRepository implements MetaLeadRepository {
     if (lead.status != LeadStatus.converted &&
         lead.status != LeadStatus.lost &&
         lead.status != LeadStatus.demoScheduled) {
-      _applyStatus(leadId, LeadStatus.demoScheduled, 'Demo scheduled.', _by);
+      _applyStatus(
+        leadId,
+        LeadStatus.demoScheduled,
+        'Demo scheduled.',
+        _session.user.name,
+      );
     }
     _commit();
     return demo;
@@ -430,7 +438,12 @@ class MetaLeadDummyRepository implements MetaLeadRepository {
     if (open &&
         to == DemoStatus.completed &&
         lead.status != LeadStatus.demoCompleted) {
-      _applyStatus(lead.id, LeadStatus.demoCompleted, 'Demo completed.', _by);
+      _applyStatus(
+        lead.id,
+        LeadStatus.demoCompleted,
+        'Demo completed.',
+        _session.user.name,
+      );
     } else if (open &&
         to == DemoStatus.cancelled &&
         lead.status == LeadStatus.demoScheduled) {
@@ -438,7 +451,7 @@ class MetaLeadDummyRepository implements MetaLeadRepository {
         lead.id,
         LeadStatus.followUpRequired,
         'Demo cancelled – follow up needed.',
-        _by,
+        _session.user.name,
       );
     }
     _commit();

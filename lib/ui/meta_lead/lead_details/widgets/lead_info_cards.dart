@@ -68,7 +68,7 @@ class BusinessRequirementsCard extends StatelessWidget {
       accent: const Color(0xFF10B981),
       icon: Icons.business_center_rounded,
       child: InfoGrid(
-        minColumnWidth: 180,
+        minColumnWidth: 120,
         children: [
           InfoTile(
             icon: Icons.bed_rounded,

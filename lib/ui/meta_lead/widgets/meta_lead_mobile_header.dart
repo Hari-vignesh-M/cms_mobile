@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:cms/viewModel/session_view_model.dart';
+import 'package:cms/viewModel/session_view_model/session_view_model.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cms/common_widgets/widgets/common_app_bar.dart';
 import 'package:cms/routes/router_name.dart';

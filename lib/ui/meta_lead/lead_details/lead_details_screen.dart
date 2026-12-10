@@ -11,6 +11,8 @@ import 'package:cms/routes/router_name.dart';
 import 'package:cms/ui/meta_lead/lead_details/widgets/lead_demo_card.dart';
 import 'package:cms/ui/meta_lead/lead_details/widgets/lead_hero_card.dart';
 import 'package:cms/ui/meta_lead/lead_details/widgets/lead_info_cards.dart';
+import 'package:cms/ui/meta_lead/lead_details/widgets/lead_mobile_details.dart';
+import 'package:cms/utils/components/color/app_color.dart';
 import 'package:cms/ui/meta_lead/lead_details/widgets/lead_timelines.dart';
 import 'package:cms/ui/meta_lead/widgets/demo_dialogs.dart';
 import 'package:cms/ui/meta_lead/widgets/edit_lead_dialog.dart';
@@ -132,6 +134,26 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
     _toast(await vm.updateDemoStatus(demo, input.status, input.remarks));
   }
 
+  LeadDetailCallbacks _callbacks(
+    String phone,
+    String name,
+    String email,
+    String location,
+  ) => LeadDetailCallbacks(
+    onCall: () => callLead(context, phone, name: name),
+    onWhatsApp: () => whatsappLead(context, phone),
+    onEmail: () => emailLead(context, email),
+    onSms: () => smsLead(context, phone),
+    onMap: () => openLeadLocation(context, location),
+    onEdit: _edit,
+    onStatus: _status,
+    onAddFollowUp: _addFollowUp,
+    onCompleteFollowUp: _completeFollowUp,
+    onScheduleDemo: _schedule,
+    onRescheduleDemo: _reschedule,
+    onDemoStatus: _demoStatus,
+  );
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<MetaLeadDetailViewModel>();
@@ -139,11 +161,18 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
     final gap = AppResponsive.isMobile(context) ? 12.0 : 20.0;
     final lead = (vm.leadId == widget.leadId) ? vm.lead : null;
 
+    final mobile = AppResponsive.isMobile(context);
+    final callbacks = lead == null
+        ? null
+        : _callbacks(lead.phone, lead.name, lead.email, lead.location);
+
     Widget content;
     if (lead == null) {
       content = (vm.leadId == widget.leadId && vm.state == ViewState.error)
           ? ErrorState(message: vm.errorMsg, onRetry: vm.reload)
           : const LoadingState(message: 'Loading lead…');
+    } else if (mobile) {
+      content = LeadMobileDetails(vm: vm, lead: lead, actions: callbacks!);
     } else {
       content = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,7 +180,7 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
           LeadHeroCard(
             lead: lead,
             actions: QuickActionsBar(
-              onCall: () => callLead(context, lead.phone),
+              onCall: () => callLead(context, lead.phone, name: lead.name),
               onEmail: () => emailLead(context, lead.email),
               onWhatsApp: () => whatsappLead(context, lead.phone),
               onSms: () => smsLead(context, lead.phone),
@@ -170,7 +199,7 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
               children: [
                 ContactInformationCard(
                   lead: lead,
-                  onCall: () => callLead(context, lead.phone),
+                  onCall: () => callLead(context, lead.phone, name: lead.name),
                   onEmail: () => emailLead(context, lead.email),
                 ),
                 SizedBox(height: gap),
@@ -208,7 +237,13 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
           onRefresh: () => vm.load(widget.leadId, force: true),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.all(pad),
+            padding: EdgeInsets.fromLTRB(
+              pad,
+              pad,
+              pad,
+              // Room for the floating Actions button on phones.
+              pad + MediaQuery.paddingOf(context).bottom + (mobile ? 72 : 0),
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1500),
@@ -241,6 +276,24 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
             left: 0,
             right: 0,
             child: LinearProgressIndicator(minHeight: 3),
+          ),
+        if (lead != null && mobile)
+          Positioned(
+            right: 16,
+            // Sits just above the floating bottom navigation.
+            bottom: MediaQuery.paddingOf(context).bottom + 12,
+            child: FloatingActionButton.extended(
+              heroTag: 'lead-actions',
+              onPressed: () => showLeadActionsSheet(
+                context,
+                lead: lead,
+                actions: callbacks!,
+              ),
+              backgroundColor: AppColorData.primary,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.bolt_rounded),
+              label: const Text('Actions'),
+            ),
           ),
       ],
     );

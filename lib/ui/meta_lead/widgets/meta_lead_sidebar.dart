@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:cms/viewModel/session_view_model.dart';
+import 'package:cms/viewModel/session_view_model/session_view_model.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cms/ui/meta_lead/widgets/meta_lead_menu.dart';
 import 'package:cms/utils/components/color/app_color.dart';
@@ -128,25 +128,29 @@ class _MetaLeadSidebarState extends State<MetaLeadSidebar> {
           ),
         ),
         const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppConstant.appName,
-              style: AppTextTheme.style(
-                size: 18,
-                weight: FontWeight.w800,
-                color: AppColorData.primary,
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppConstant.appName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextTheme.style(
+                  size: 18,
+                  weight: FontWeight.w800,
+                  color: AppColorData.primary,
+                ),
               ),
-            ),
-            Text(
-              'Management Suite',
-              style: AppTextTheme.style(
-                size: 10.5,
-                color: AppColorData.textHint,
+              Text(
+                'Management Suite',
+                style: AppTextTheme.style(
+                  size: 10.5,
+                  color: AppColorData.textHint,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     ),

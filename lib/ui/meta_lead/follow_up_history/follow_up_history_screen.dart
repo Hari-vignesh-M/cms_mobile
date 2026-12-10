@@ -86,29 +86,23 @@ class _FollowUpHistoryScreenState extends State<FollowUpHistoryScreen> {
           onRefresh: vm.reload,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.all(pad),
+            padding: EdgeInsets.fromLTRB(
+              pad,
+              pad,
+              pad,
+              pad + MediaQuery.paddingOf(context).bottom,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1500),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    PageHeader(
-                      title: 'Follow-up History',
-                      subtitle: 'Track every follow-up across all leads',
-                      actions: [
-                        AppButton(
-                          label: 'Add Follow-up',
-                          compact: true,
-                          icon: Icons.add_comment_rounded,
-                          onPressed: vm.isBusy ? null : _add,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
+                    _header(vm),
+                    const SizedBox(height: 12),
                     Wrap(
                       spacing: 12,
-                      runSpacing: 12,
+                      runSpacing: 10,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         TabChips(
@@ -154,6 +148,42 @@ class _FollowUpHistoryScreenState extends State<FollowUpHistoryScreen> {
             right: 0,
             child: LinearProgressIndicator(minHeight: 3),
           ),
+      ],
+    );
+  }
+
+  Widget _header(MetaLeadFollowUpViewModel vm) {
+    if (AppResponsive.isMobile(context)) {
+      return Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Track every follow-up',
+              style: AppTextTheme.style(
+                size: 13,
+                weight: FontWeight.w700,
+                color: AppColorData.textSecondary,
+              ),
+            ),
+          ),
+          AppTonalButton(
+            label: 'Add Follow-up',
+            icon: Icons.add_comment_rounded,
+            onPressed: vm.isBusy ? null : _add,
+          ),
+        ],
+      );
+    }
+    return PageHeader(
+      title: 'Follow-up History',
+      subtitle: 'Track every follow-up across all leads',
+      actions: [
+        AppButton(
+          label: 'Add Follow-up',
+          compact: true,
+          icon: Icons.add_comment_rounded,
+          onPressed: vm.isBusy ? null : _add,
+        ),
       ],
     );
   }

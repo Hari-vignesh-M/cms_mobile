@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:cms/utils/exception/generic_exception.dart';
 
 enum ViewState { idle, busy, success, secondarySuccess, error, secondaryLoader }

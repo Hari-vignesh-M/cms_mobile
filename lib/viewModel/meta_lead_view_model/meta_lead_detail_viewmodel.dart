@@ -43,6 +43,34 @@ class MetaLeadDetailViewModel extends BaseViewModel {
     return null;
   }
 
+  /// The earliest follow-up still to do, if any.
+  LeadFollowUp? get nextFollowUp {
+    final p = pendingFollowUps;
+    return p.isEmpty ? null : p.first;
+  }
+
+  /// Sales pipeline shown as a progress bar ("Lost" is shown separately).
+  static const List<LeadStatus> pipeline = [
+    LeadStatus.newLead,
+    LeadStatus.contacted,
+    LeadStatus.followUpRequired,
+    LeadStatus.demoScheduled,
+    LeadStatus.demoCompleted,
+    LeadStatus.converted,
+  ];
+
+  /// 1-based position of the lead in [pipeline]; 0 when the lead is lost.
+  int get pipelineStep {
+    final s = lead?.status;
+    if (s == null || s == LeadStatus.lost) return 0;
+    return pipeline.indexOf(s) + 1;
+  }
+
+  bool get isLost => lead?.status == LeadStatus.lost;
+
+  /// Follow-ups + status changes, for the Activity tab badge.
+  int get activityCount => followUps.length + history.length;
+
   /// Opens a lead. Re-opening the same lead keeps what is already loaded.
   Future<void> load(String id, {bool force = false}) {
     if (id != leadId) {

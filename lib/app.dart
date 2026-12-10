@@ -4,7 +4,9 @@ import 'package:cms/routes/router_pages.dart';
 import 'package:cms/utils/components/theme/common_theme.dart';
 import 'package:cms/utils/constants/app_constant.dart';
 import 'package:cms/viewModel/meta_lead_view_model/meta_lead_dashboard_viewmodel.dart';
-import 'package:cms/viewModel/session_view_model.dart';
+import 'package:cms/viewModel/meta_lead_view_model/lead_contact_viewmodel.dart';
+import 'package:cms/viewModel/auth_view_model/auth_view_model.dart';
+import 'package:cms/viewModel/session_view_model/session_view_model.dart';
 import 'package:cms/viewModel/meta_lead_view_model/meta_lead_demo_viewmodel.dart';
 import 'package:cms/viewModel/meta_lead_view_model/meta_lead_detail_viewmodel.dart';
 import 'package:cms/viewModel/meta_lead_view_model/meta_lead_follow_up_viewmodel.dart';
@@ -19,6 +21,10 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider<SessionViewModel>(
           create: (_) => SessionViewModel(),
+        ),
+        ChangeNotifierProvider<AuthViewModel>(create: (_) => AuthViewModel()),
+        ChangeNotifierProvider<LeadContactViewModel>(
+          create: (_) => LeadContactViewModel(),
         ),
         ChangeNotifierProvider<MetaLeadDashboardViewModel>(
           create: (_) => MetaLeadDashboardViewModel(),

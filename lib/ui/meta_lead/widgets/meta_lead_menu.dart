@@ -10,8 +10,12 @@ class MetaLeadMenuItem {
     required this.color,
     required this.shortLabel,
     required this.outlineIcon,
+    this.description = '',
   });
   final String label;
+
+  /// One-line hint under the label in the phone menu.
+  final String description;
 
   /// Short text for the mobile bottom bar.
   final String shortLabel;
@@ -37,6 +41,7 @@ const List<MetaLeadMenuItem> metaLeadMenu = [
     RouterNames.metaLeadDashboard,
     color: AppGradients.dashboard,
     shortLabel: 'Home',
+    description: 'Overview and key numbers',
     outlineIcon: Icons.dashboard_outlined,
   ),
   MetaLeadMenuItem(
@@ -45,6 +50,7 @@ const List<MetaLeadMenuItem> metaLeadMenu = [
     RouterNames.metaLeads,
     color: AppGradients.leads,
     shortLabel: 'Leads',
+    description: 'Search and manage leads',
     outlineIcon: Icons.people_alt_outlined,
   ),
   MetaLeadMenuItem(
@@ -53,6 +59,7 @@ const List<MetaLeadMenuItem> metaLeadMenu = [
     RouterNames.metaLeadDemoSchedule,
     color: AppGradients.demos,
     shortLabel: 'Demos',
+    description: 'Upcoming and past demos',
     outlineIcon: Icons.event_available_outlined,
   ),
   MetaLeadMenuItem(
@@ -61,6 +68,7 @@ const List<MetaLeadMenuItem> metaLeadMenu = [
     RouterNames.metaLeadFollowUps,
     color: AppGradients.followUps,
     shortLabel: 'Follow-ups',
+    description: 'Every follow-up in one place',
     outlineIcon: Icons.history_toggle_off_rounded,
   ),
 ];
