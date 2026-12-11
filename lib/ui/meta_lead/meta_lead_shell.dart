@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:cms/common_widgets/toast_widget/app_toast.dart';
+import 'package:provider/provider.dart';
+import 'package:cms/viewModel/access_view_model/access_viewmodel.dart';
 import 'package:cms/common_widgets/widgets/common_app_bar.dart';
 import 'package:cms/routes/router_name.dart';
 import 'package:cms/ui/meta_lead/widgets/slide_menu.dart';
@@ -22,7 +27,18 @@ class MetaLeadShell extends StatelessWidget {
   static const double sidebarWidth = 272;
 
   String get _pageTitle {
-    for (final item in metaLeadMenu) {
+    if (location.startsWith('${RouterNames.customers}/')) {
+      if (location == RouterNames.customerNew) return 'New Customer';
+      if (location.contains('/convert/')) return 'Convert to Customer';
+      return location.endsWith('/edit') ? 'Edit Customer' : 'Customer Details';
+    }
+    if (location == RouterNames.inboxBoard) return 'Inbox Board';
+    if (location == RouterNames.leadNew) return 'New Lead';
+    if (location.startsWith('${RouterNames.metaLeads}/') &&
+        location.endsWith('/edit')) {
+      return 'Edit Lead';
+    }
+    for (final item in allMetaLeadMenu) {
       if (item.isActive(location)) {
         return location.startsWith('${item.route}/')
             ? 'Lead Details'
@@ -33,20 +49,52 @@ class MetaLeadShell extends StatelessWidget {
   }
 
   String get _pageSubtitle {
+    if (location.startsWith('${RouterNames.customers}/')) {
+      return 'Profile, products and discussion';
+    }
     if (location.startsWith('${RouterNames.metaLeads}/')) {
       return 'Contact, demos and follow-ups';
     }
     return switch (location) {
+      RouterNames.leadInbox => 'New leads from Meta ads',
+      RouterNames.inboxBoard => 'Meta ad leads by stage',
       RouterNames.metaLeads => 'Search, filter and manage every lead',
-      RouterNames.metaLeadDemoSchedule =>
-        'Upcoming and completed product demos',
-      RouterNames.metaLeadFollowUps => 'Track every follow-up across leads',
+      RouterNames.customers => 'Customers converted from leads',
+      RouterNames.metaLeadFollowUps =>
+        'Leads and customers due for a follow-up',
       _ => 'Meta Lead Management',
     };
   }
 
+  static DateTime? _lastBack;
+
+  /// Back goes to the home screen first; on home, press twice to leave.
+  void _onBack(BuildContext context) {
+    if (location != RouterNames.metaLeadDashboard) {
+      context.go(RouterNames.metaLeadDashboard);
+      return;
+    }
+    final now = DateTime.now();
+    if (_lastBack != null &&
+        now.difference(_lastBack!) < const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+    _lastBack = now;
+    AppToast.info(context, 'Press again to close app');
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PopScope(
+    canPop: false,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) _onBack(context);
+    },
+    child: _frame(context),
+  );
+
+  Widget _frame(BuildContext context) {
+    context.read<AccessViewModel>().ensureLoaded();
     final wide = MediaQuery.sizeOf(context).width >= sidebarBreakpoint;
 
     if (wide) {
@@ -136,36 +184,30 @@ class _MobileShellState extends State<_MobileShell>
                   title: widget.title,
                   subtitle: widget.subtitle,
                   isDashboard: location == RouterNames.metaLeadDashboard,
-                  showBack: location.startsWith('${RouterNames.metaLeads}/'),
+                  showBack:
+                      location.startsWith('${RouterNames.metaLeads}/') ||
+                      location.startsWith('${RouterNames.customers}/'),
+                  backRoute: location.startsWith('${RouterNames.customers}/')
+                      ? RouterNames.customers
+                      : RouterNames.metaLeads,
                   onMenu: _menu.open,
                 ),
                 Expanded(
-                  child: Stack(
-                    children: [
-                      CommonAppBarBackdrop(
-                        child: MediaQuery.removePadding(
-                          context: context,
-                          removeBottom: true,
-                          child: MediaQuery(
-                            data: MediaQuery.of(context).copyWith(
-                              padding: MediaQuery.paddingOf(context).copyWith(
-                                bottom:
-                                    MediaQuery.paddingOf(context).bottom + 84,
-                              ),
-                            ),
-                            child: widget.child,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: MetaLeadBottomNav(location: location),
-                      ),
-                    ],
+                  child: CommonAppBarBackdrop(
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeBottom: true,
+                      child: widget.child,
+                    ),
                   ),
                 ),
+                // Sits below the page (not over it) so the last list item is
+                // never hidden behind the bar.
+                if (View.of(context).viewInsets.bottom == 0)
+                  ColoredBox(
+                    color: AppColorData.pageBg,
+                    child: MetaLeadBottomNav(location: location),
+                  ),
               ],
             ),
           ),

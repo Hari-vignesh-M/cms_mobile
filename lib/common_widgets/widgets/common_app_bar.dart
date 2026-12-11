@@ -39,72 +39,89 @@ class CommonAppBar extends StatelessWidget {
     final top = eyebrow ?? (hero ? null : title);
     final main = eyebrow != null || hero ? title : (subtitle ?? '');
 
-    return DecoratedBox(
-      decoration: const BoxDecoration(gradient: AppGradients.appBar),
-      child: SafeArea(
-        bottom: false,
-        child: SizedBox(
-          height: hero ? 92 : 68,
-          child: Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              if (art != null) Positioned(right: 46, top: 6, child: art!),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-                child: Row(
-                  children: [
-                    if (leading != null) ...[
-                      leading!,
-                      const SizedBox(width: 10),
-                    ],
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(right: art != null ? 84 : 0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (top != null)
-                              Text(
-                                top,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTextTheme.style(
-                                  size: hero ? 15 : 16,
-                                  weight: hero
-                                      ? FontWeight.w600
-                                      : FontWeight.w800,
-                                  color: hero
-                                      ? Colors.white.withValues(alpha: 0.9)
-                                      : Colors.white,
+    // The bar has a fixed height: cap how far system text size can grow it.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.15,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(gradient: AppGradients.appBar),
+        child: SafeArea(
+          bottom: false,
+          child: SizedBox(
+            height: hero ? 100 : 68,
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                if (art != null) Positioned(right: 46, top: 6, child: art!),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+                  child: Row(
+                    children: [
+                      if (leading != null) ...[
+                        leading!,
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(right: art != null ? 84 : 0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (top != null)
+                                Text(
+                                  top,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextTheme.style(
+                                    size: hero ? 15 : 16,
+                                    weight: hero
+                                        ? FontWeight.w600
+                                        : FontWeight.w800,
+                                    color: hero
+                                        ? Colors.white.withValues(alpha: 0.9)
+                                        : Colors.white,
+                                  ),
                                 ),
-                              ),
-                            if (main.isNotEmpty) ...[
-                              const SizedBox(height: 1),
-                              Text(
-                                main,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTextTheme.style(
-                                  size: hero ? 20 : 10.5,
-                                  weight: hero
-                                      ? FontWeight.w800
-                                      : FontWeight.w500,
-                                  color: hero
-                                      ? Colors.white
-                                      : Colors.white.withValues(alpha: 0.8),
+                              if (main.isNotEmpty) ...[
+                                const SizedBox(height: 1),
+                                Text(
+                                  main,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextTheme.style(
+                                    size: hero ? 20 : 10.5,
+                                    weight: hero
+                                        ? FontWeight.w800
+                                        : FontWeight.w500,
+                                    color: hero
+                                        ? Colors.white
+                                        : Colors.white.withValues(alpha: 0.8),
+                                  ),
                                 ),
-                              ),
+                              ],
+                              if (hero && subtitle != null) ...[
+                                const SizedBox(height: 1),
+                                Text(
+                                  subtitle!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextTheme.style(
+                                    size: 12.5,
+                                    weight: FontWeight.w500,
+                                    color: Colors.white.withValues(alpha: 0.85),
+                                  ),
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                    for (final a in actions) a,
-                  ],
+                      for (final a in actions) a,
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

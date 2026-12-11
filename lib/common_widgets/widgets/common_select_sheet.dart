@@ -55,6 +55,7 @@ class CommonSelectSheet<T> extends StatefulWidget {
   }) {
     FocusManager.instance.primaryFocus?.unfocus();
     return showModalBottomSheet<T>(
+      useRootNavigator: true,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

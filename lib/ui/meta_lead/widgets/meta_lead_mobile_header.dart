@@ -15,6 +15,7 @@ class MetaLeadMobileHeader extends StatelessWidget {
     required this.subtitle,
     required this.isDashboard,
     required this.showBack,
+    this.backRoute = RouterNames.metaLeads,
     this.onMenu,
   });
 
@@ -22,6 +23,7 @@ class MetaLeadMobileHeader extends StatelessWidget {
   final String subtitle;
   final bool isDashboard;
   final bool showBack;
+  final String backRoute;
 
   /// Opens the side menu.
   final VoidCallback? onMenu;
@@ -37,23 +39,25 @@ class MetaLeadMobileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return CommonAppBar(
       hero: isDashboard,
-      eyebrow: isDashboard
-          ? '$_greeting, ${context.watch<SessionViewModel>().userName}'
-          : null,
-      title: isDashboard ? 'Meta Lead Management' : title,
-      subtitle: isDashboard ? null : subtitle,
+      eyebrow: isDashboard ? '$_greeting 👋' : null,
+      title: isDashboard ? context.watch<SessionViewModel>().userName : title,
+      subtitle: isDashboard ? 'Have a great day ahead!' : subtitle,
       art: isDashboard
           // Only the head and shoulders show: the bar clips the rest.
-          ? Image.asset(
-              'assets/images/header_person.png',
-              height: 160,
-              fit: BoxFit.fitHeight,
+          ? Padding(
+              padding: const EdgeInsets.only(top: 0),
+              child: Image.asset(
+                'assets/images/header_person.png',
+                height: 220,
+                width: 130,
+                fit: BoxFit.fill,
+              ),
             )
           : null,
       leading: showBack
           ? CommonAppBarButton(
               icon: Icons.arrow_back_rounded,
-              onTap: () => context.go(RouterNames.metaLeads),
+              onTap: () => context.go(backRoute),
             )
           : CommonAppBarButton(
               icon: Icons.menu_rounded,

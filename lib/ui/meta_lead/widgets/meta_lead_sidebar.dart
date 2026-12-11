@@ -26,7 +26,7 @@ class _MetaLeadSidebarState extends State<MetaLeadSidebar> {
 
   @override
   Widget build(BuildContext context) {
-    final groupActive = metaLeadMenu.any((m) => m.isActive(widget.location));
+    final groupActive = allMetaLeadMenu.any((m) => m.isActive(widget.location));
     return Container(
       color: Colors.white,
       child: SafeArea(
@@ -76,7 +76,10 @@ class _MetaLeadSidebarState extends State<MetaLeadSidebar> {
                         ),
                         child: Column(
                           children: [
-                            for (final item in metaLeadMenu)
+                            for (final item in visibleMenu(
+                              context,
+                              allMetaLeadMenu,
+                            ))
                               _SubItem(
                                 item: item,
                                 active: item.isActive(widget.location),

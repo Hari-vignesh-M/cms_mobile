@@ -1,27 +1,92 @@
 import 'package:flutter/material.dart';
 import 'package:cms/utils/components/color/app_color.dart';
 
-class LoadingState extends StatelessWidget {
-  const LoadingState({super.key, this.message});
+/// Loading placeholder: pulsing skeleton cards in the shape of the list rows
+/// that are about to appear (feels faster than a spinner).
+class LoadingState extends StatefulWidget {
+  const LoadingState({super.key, this.message, this.rows = 4});
+
+  /// Read out for screen readers; not drawn.
   final String? message;
+  final int rows;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(48),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(
-            width: 34,
-            height: 34,
-            child: CircularProgressIndicator(strokeWidth: 3),
+  State<LoadingState> createState() => _LoadingStateState();
+}
+
+class _LoadingStateState extends State<LoadingState>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  Widget _bar(double w, double h) => Container(
+    width: w,
+    height: h,
+    decoration: BoxDecoration(
+      color: const Color(0xFFE2E8F0),
+      borderRadius: BorderRadius.circular(6),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: widget.message ?? 'Loading',
+    child: ExcludeSemantics(
+      child: FadeTransition(
+        opacity: Tween<double>(
+          begin: 0.45,
+          end: 1,
+        ).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+          child: Column(
+            children: [
+              for (var i = 0; i < widget.rows; i++)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColorData.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFE2E8F0),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _bar(140, 13),
+                            const SizedBox(height: 8),
+                            _bar(double.infinity, 10),
+                            const SizedBox(height: 6),
+                            _bar(90, 10),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
-          if (message != null) ...[
-            const SizedBox(height: 14),
-            Text(message!, style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ],
+        ),
       ),
     ),
   );

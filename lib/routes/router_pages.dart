@@ -2,15 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cms/routes/router_name.dart';
 import 'package:cms/services/session/session_service.dart';
+import 'package:cms/ui/meta_lead/home/home_screen.dart';
 import 'package:cms/ui/auth/forgot_password_screen.dart';
 import 'package:cms/ui/auth/login_screen.dart';
 import 'package:cms/ui/auth/reset_password_screen.dart';
 import 'package:cms/ui/auth/verify_otp_screen.dart';
-import 'package:cms/ui/meta_lead/dashboard/meta_lead_dashboard_screen.dart';
-import 'package:cms/ui/meta_lead/demo_schedule/demo_schedule_screen.dart';
-import 'package:cms/ui/meta_lead/follow_up_history/follow_up_history_screen.dart';
-import 'package:cms/ui/meta_lead/lead_details/lead_details_screen.dart';
-import 'package:cms/ui/meta_lead/leads/all_leads_screen.dart';
+import 'package:cms/ui/meta_lead/lead_inbox/lead_inbox_board_screen.dart';
+import 'package:cms/ui/meta_lead/follow_ups/follow_ups_screen.dart';
+import 'package:cms/ui/meta_lead/lead/lead_detail_screen.dart';
+import 'package:cms/ui/meta_lead/lead/lead_form_screen.dart';
+import 'package:cms/ui/meta_lead/lead/lead_list_screen.dart';
+import 'package:cms/ui/meta_lead/customers/customer_detail_screen.dart';
+import 'package:cms/ui/meta_lead/customers/customer_form_screen.dart';
+import 'package:cms/ui/meta_lead/customers/customers_screen.dart';
+import 'package:cms/ui/meta_lead/dashboard/crm_dashboard_screen.dart';
+import 'package:cms/ui/meta_lead/lead_inbox/lead_inbox_screen.dart';
 import 'package:cms/ui/meta_lead/meta_lead_shell.dart';
 import 'package:cms/ui/splash/splash_screen.dart';
 import 'package:cms/utils/config/di/locator.dart';
@@ -51,6 +57,7 @@ class AppRouter {
     navigatorKey: rootNavigatorKey,
     initialLocation: RouterNames.splash,
     redirect: _guard,
+    refreshListenable: _SessionRefresh(),
     routes: [
       GoRoute(path: RouterNames.root, redirect: (_, _) => RouterNames.home),
       GoRoute(
@@ -88,32 +95,104 @@ class AppRouter {
         routes: [
           GoRoute(
             path: RouterNames.metaLeadDashboard,
-            pageBuilder: (c, s) => _page(s, const MetaLeadDashboardScreen()),
+            // To go back to the old home, put LeadInboxBoardScreen here.
+            pageBuilder: (c, s) => _page(s, const HomeScreen()),
+          ),
+          GoRoute(
+            path: RouterNames.inboxBoard,
+            pageBuilder: (c, s) => _page(s, const LeadInboxBoardScreen()),
+          ),
+          GoRoute(
+            path: RouterNames.leadInbox,
+            pageBuilder: (c, s) => _page(s, const LeadInboxScreen()),
+          ),
+          GoRoute(
+            path: RouterNames.crmDashboard,
+            pageBuilder: (c, s) => _page(s, const CrmDashboardScreen()),
+          ),
+          GoRoute(
+            path: RouterNames.customers,
+            pageBuilder: (c, s) => _page(s, const CustomersScreen()),
+          ),
+          GoRoute(
+            path: RouterNames.customerNew,
+            pageBuilder: (c, s) =>
+                _page(s, const CustomerFormScreen(key: ValueKey('cnew'))),
+          ),
+          GoRoute(
+            path: '${RouterNames.customers}/convert/:leadId',
+            pageBuilder: (c, s) => _page(
+              s,
+              CustomerFormScreen(
+                key: ValueKey('convert-${s.pathParameters['leadId']}'),
+                leadId: int.tryParse(s.pathParameters['leadId'] ?? ''),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '${RouterNames.customers}/:customerId/edit',
+            pageBuilder: (c, s) => _page(
+              s,
+              CustomerFormScreen(
+                key: ValueKey('cedit-${s.pathParameters['customerId']}'),
+                customerId: int.tryParse(s.pathParameters['customerId'] ?? ''),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: RouterNames.customerDetails,
+            pageBuilder: (c, s) => _page(
+              s,
+              CustomerDetailScreen(
+                key: ValueKey('cust-${s.pathParameters['customerId']}'),
+                customerId:
+                    int.tryParse(s.pathParameters['customerId'] ?? '') ?? 0,
+              ),
+            ),
           ),
           GoRoute(
             path: RouterNames.metaLeads,
-            pageBuilder: (c, s) => _page(s, const AllLeadsScreen()),
+            pageBuilder: (c, s) => _page(s, const LeadListScreen()),
+          ),
+          GoRoute(
+            path: RouterNames.leadNew,
+            pageBuilder: (c, s) => _page(s, const LeadFormScreen()),
+          ),
+          GoRoute(
+            path: '${RouterNames.metaLeads}/:leadId/edit',
+            pageBuilder: (c, s) => _page(
+              s,
+              LeadFormScreen(
+                key: ValueKey('edit-${s.pathParameters['leadId']}'),
+                leadId: int.tryParse(s.pathParameters['leadId'] ?? ''),
+              ),
+            ),
           ),
           GoRoute(
             path: RouterNames.metaLeadDetails,
             pageBuilder: (c, s) => _page(
               s,
-              LeadDetailsScreen(
+              LeadDetailScreen(
                 key: ValueKey(s.pathParameters['leadId']),
-                leadId: s.pathParameters['leadId']!,
+                leadId: int.tryParse(s.pathParameters['leadId'] ?? '') ?? 0,
               ),
             ),
           ),
           GoRoute(
-            path: RouterNames.metaLeadDemoSchedule,
-            pageBuilder: (c, s) => _page(s, const DemoScheduleScreen()),
-          ),
-          GoRoute(
             path: RouterNames.metaLeadFollowUps,
-            pageBuilder: (c, s) => _page(s, const FollowUpHistoryScreen()),
+            pageBuilder: (c, s) => _page(s, const FollowUpsScreen()),
           ),
         ],
       ),
     ],
   );
+}
+
+/// Re-runs the route guard when the session ends (log out, expired token).
+class _SessionRefresh extends ChangeNotifier {
+  _SessionRefresh() {
+    if (locator.isRegistered<SessionService>()) {
+      locator<SessionService>().addListener(notifyListeners);
+    }
+  }
 }

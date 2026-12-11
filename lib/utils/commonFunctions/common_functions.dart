@@ -171,14 +171,21 @@ class Validators {
     return digits.length == 10 ? null : 'Enter a valid 10-digit phone number';
   }
 
-  /// New password rules: 8+ characters with a letter and a number.
+  /// Same rule as the web app: 8+ characters with a lower-case letter, an
+  /// upper-case letter, a number and one of `@ $ ! % * ? & . ,`; no other
+  /// characters.
   static String? newPassword(String? v) {
     final value = v ?? '';
     if (value.isEmpty) return 'Enter a new password';
     if (value.length < 8) return 'Use at least 8 characters';
-    if (!RegExp(r'[A-Za-z]').hasMatch(value) ||
-        !RegExp(r'\d').hasMatch(value)) {
-      return 'Use letters and numbers';
+    if (!RegExp(r'^[A-Za-z\d@$!%*?&.,]+$').hasMatch(value)) {
+      return 'Use only letters, numbers and @ \$ ! % * ? & . ,';
+    }
+    if (!RegExp(r'[a-z]').hasMatch(value) ||
+        !RegExp(r'[A-Z]').hasMatch(value) ||
+        !RegExp(r'\d').hasMatch(value) ||
+        !RegExp(r'[@$!%*?&.,]').hasMatch(value)) {
+      return 'Add upper and lower case, a number and a symbol (@ \$ ! % * ? & . ,)';
     }
     return null;
   }

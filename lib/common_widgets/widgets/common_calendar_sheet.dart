@@ -81,6 +81,7 @@ class CommonCalendarSheet extends StatefulWidget {
   static Future<T?> _open<T>(BuildContext context, Widget sheet) {
     FocusManager.instance.primaryFocus?.unfocus();
     return showModalBottomSheet<T>(
+      useRootNavigator: true,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

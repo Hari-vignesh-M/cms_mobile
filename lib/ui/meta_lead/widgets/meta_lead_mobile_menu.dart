@@ -65,7 +65,7 @@ class MetaLeadMobileMenu extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 8, bottom: 10),
                   child: Text(
-                    'META LEAD MANAGEMENT',
+                    'SALES  ›  CRM',
                     style: AppTextTheme.style(
                       size: 11,
                       weight: FontWeight.w800,
@@ -73,7 +73,7 @@ class MetaLeadMobileMenu extends StatelessWidget {
                     ).copyWith(letterSpacing: 0.9),
                   ),
                 ),
-                for (final item in metaLeadMenu)
+                for (final item in visibleMenu(context, allMetaLeadMenu))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: _MenuRow(

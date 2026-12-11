@@ -16,6 +16,23 @@ class AppUser {
   final String email;
   final String phone;
 
+  /// The `user` object of `POST Login/Login`
+  /// (`userId, userName, phone, mail, role, ...`).
+  factory AppUser.fromApi(Map<String, dynamic> json) {
+    final role = json['role'];
+    final mail = json['mail'] as String? ?? '';
+    return AppUser(
+      id: json['userId'].toString(),
+      name: json['userName'] as String? ?? '',
+      role: role is String
+          ? role
+          : (role is Map ? (role['roleName'] ?? role['name'] ?? '') : '')
+                .toString(),
+      username: mail,
+      email: mail,
+      phone: (json['phone'] ?? '').toString(),
+    );
+  }
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
     id: json['id'].toString(),
     name: json['name'] as String? ?? '',

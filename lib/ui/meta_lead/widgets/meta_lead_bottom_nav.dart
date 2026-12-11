@@ -16,12 +16,12 @@ class MetaLeadBottomNav extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 22),
         child: Container(
           padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(32),
             border: Border.all(color: const Color(0xFFE2E8F0)),
             boxShadow: [
               BoxShadow(
@@ -34,11 +34,14 @@ class MetaLeadBottomNav extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              for (final item in metaLeadMenu)
-                _NavTab(
-                  item: item,
-                  selected: item.isActive(location),
-                  onTap: () => context.go(item.route),
+              for (final item in visibleMenu(context, metaLeadMenu))
+                Flexible(
+                  flex: item.isActive(location) ? 3 : 2,
+                  child: _NavTab(
+                    item: item,
+                    selected: item.isActive(location),
+                    onTap: () => context.go(item.route),
+                  ),
                 ),
             ],
           ),
@@ -69,13 +72,13 @@ class _NavTab extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
+          duration: const Duration(milliseconds: 60),
           curve: Curves.easeOutCubic,
-          height: 38,
-          padding: EdgeInsets.symmetric(horizontal: selected ? 13 : 11),
+          height: 54,
+          padding: EdgeInsets.symmetric(horizontal: selected ? 12 : 6),
           decoration: BoxDecoration(
             gradient: selected ? AppGradients.primary : null,
-            borderRadius: BorderRadius.circular(19),
+            borderRadius: BorderRadius.circular(27),
             boxShadow: selected
                 ? [
                     BoxShadow(
@@ -94,17 +97,25 @@ class _NavTab extends StatelessWidget {
               children: [
                 Icon(
                   selected ? item.icon : item.outlineIcon,
-                  size: 20,
+                  size: 26,
                   color: selected ? Colors.white : MobileUi.idleIcon,
                 ),
                 if (selected) ...[
                   const SizedBox(width: 6),
-                  Text(
-                    item.shortLabel,
-                    style: AppTextTheme.style(
-                      size: 12,
-                      weight: FontWeight.w700,
-                      color: Colors.white,
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        item.shortLabel,
+                        // A fixed-width bar: keep the label from growing past it.
+                        textScaler: MediaQuery.textScalerOf(context)
+                            .clamp(maxScaleFactor: 1.1),
+                        style: AppTextTheme.style(
+                          size: 13.5,
+                          weight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ],

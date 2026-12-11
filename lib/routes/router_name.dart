@@ -18,8 +18,28 @@ class RouterNames {
   static const String metaLeadDashboard = '/meta-leads/dashboard';
   static const String metaLeads = '/meta-leads/all-leads';
   static const String metaLeadDetails = '/meta-leads/all-leads/:leadId';
-  static const String metaLeadDemoSchedule = '/meta-leads/demo-schedule';
   static const String metaLeadFollowUps = '/meta-leads/follow-ups';
+
+  // Sales > CRM
+  static const String leadInbox = '/crm/lead-inbox';
+
+  /// The old home: Lead Inbox board (stage counters + cards).
+  static const String inboxBoard = '/crm/lead-inbox/board';
+  static const String customers = '/crm/customers';
+  static const String crmDashboard = '/crm/dashboard';
+
+  /// Customers come from converted leads: `convert` prefills the form from
+  /// the lead (web: "Convert into customer").
+  static const String customerDetails = '/crm/customers/:customerId';
+  static String customerDetailsPath(String id) => '/crm/customers/$id';
+  static const String customerNew = '/crm/customers/new';
+  static String customerEditPath(String id) => '/crm/customers/$id/edit';
+  static String customerConvertPath(String leadId) =>
+      '/crm/customers/convert/$leadId';
+
+  static const String leadNew = '/meta-leads/all-leads/new';
+  static String leadEditPath(String leadId) =>
+      '/meta-leads/all-leads/$leadId/edit';
 
   /// Concrete path for one lead's detail screen.
   static String leadDetailsPath(String leadId) =>

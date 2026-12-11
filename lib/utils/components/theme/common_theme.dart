@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cms/utils/components/color/app_color.dart';
 import 'package:cms/utils/components/theme/textstyle.dart';
 
-/// The single [ThemeData] for the app (Hanken Grotesk + #155E75 primary).
+/// The single [ThemeData] for the app (Inter + #155E75 primary).
 ThemeData buildAppTheme() {
   final scheme =
       ColorScheme.fromSeed(
