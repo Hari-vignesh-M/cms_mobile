@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:cms/viewModel/access_view_model/access_viewmodel.dart';
 import 'package:cms/common_widgets/widgets/common_app_bar.dart';
 import 'package:cms/routes/router_name.dart';
+import 'package:cms/ui/meta_lead/widgets/lead_actions.dart';
 import 'package:cms/ui/meta_lead/widgets/slide_menu.dart';
 import 'package:cms/ui/meta_lead/widgets/meta_lead_bottom_nav.dart';
 import 'package:cms/ui/meta_lead/widgets/meta_lead_menu.dart';
@@ -150,6 +151,15 @@ class _MobileShell extends StatefulWidget {
 class _MobileShellState extends State<_MobileShell>
     with SingleTickerProviderStateMixin {
   late final SlideMenuController _menu = SlideMenuController(this);
+
+  @override
+  void initState() {
+    super.initState();
+    // Ask for call-log access up front so call tracking works from the start.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) promptCallLogPermission(context);
+    });
+  }
 
   @override
   void dispose() {

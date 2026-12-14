@@ -36,6 +36,16 @@ class CrmLeadViewModel extends BaseViewModel {
     return null;
   }
 
+  /// The lead with [id], paging through the list until it turns up (it may
+  /// be past page 1 when opened from the dashboard, a follow-up or a link).
+  Future<CrmLead?> find(int id) async {
+    if (byId(id) == null && leads.isEmpty) await load();
+    while (byId(id) == null && hasMore && error == null) {
+      await loadMore();
+    }
+    return byId(id);
+  }
+
   Future<void> ensureLookups() async {
     if (_lookupsLoaded) return;
     _lookupsLoaded = true;

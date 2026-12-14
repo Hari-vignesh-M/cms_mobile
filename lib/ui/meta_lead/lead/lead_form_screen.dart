@@ -76,7 +76,7 @@ class _LeadFormScreenState extends State<LeadFormScreen> {
       vm.ensureLookups();
       final id = widget.leadId;
       if (id == null) return _start(LeadDraft());
-      if (vm.byId(id) == null) await vm.load();
+      await vm.find(id);
       final lead = vm.byId(id);
       if (!mounted) return;
       lead == null

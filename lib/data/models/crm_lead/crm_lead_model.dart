@@ -216,9 +216,49 @@ class LeadInterest {
         );
 }
 
+/// `meta` object on a Meta (Lead Inbox) row of `GetLeadPagination`.
+class LeadMetaInfo {
+  const LeadMetaInfo({
+    this.externalId,
+    this.formName,
+    this.campaignName,
+    this.adName,
+    this.platform,
+    this.status,
+    this.receivedVia,
+    this.assignedTo,
+    this.receivedDate,
+  });
+
+  final String? externalId;
+  final String? formName;
+  final String? campaignName;
+  final String? adName;
+  final String? platform;
+  final String? status;
+  final String? receivedVia;
+  final int? assignedTo;
+  final DateTime? receivedDate;
+
+  factory LeadMetaInfo.fromJson(Map<String, dynamic> j) => LeadMetaInfo(
+    externalId: _s(j['externalId']),
+    formName: _s(j['formName']),
+    campaignName: _s(j['campaignName']),
+    adName: _s(j['adName']),
+    platform: _s(j['platform']),
+    status: _s(j['status']),
+    receivedVia: _s(j['receivedVia']),
+    assignedTo: _n(j['assignedTo']),
+    receivedDate: _d(j['receivedDate']),
+  );
+}
+
 class CrmLead {
   const CrmLead({
     required this.id,
+    this.category = 'Manual',
+    this.inboxId,
+    this.meta,
     required this.code,
     required this.name,
     this.phone,
@@ -256,6 +296,13 @@ class CrmLead {
   });
 
   final int id;
+
+  /// `Manual` or `Meta` (`leadCategory`). Meta rows have [id] 0.
+  final String category;
+
+  /// Inbox id of a Meta row (`leadInboxId`); null for Manual rows.
+  final int? inboxId;
+  final LeadMetaInfo? meta;
   final String code;
   final String name;
   final String? phone;
@@ -313,10 +360,16 @@ class CrmLead {
 
   String get location => [city, state, country].whereType<String>().join(', ');
 
+  bool get isMeta => category.toLowerCase() == 'meta';
+
   factory CrmLead.fromJson(Map<String, dynamic> j) {
     final interested = j['interested'];
+    final meta = j['meta'];
     return CrmLead(
       id: _n(j['leadId']) ?? 0,
+      category: _s(j['leadCategory']) ?? 'Manual',
+      inboxId: _n(j['leadInboxId']),
+      meta: meta is Map<String, dynamic> ? LeadMetaInfo.fromJson(meta) : null,
       code: _s(j['leadCode']) ?? '',
       name: _s(j['leadName']) ?? '',
       phone: _s(j['leadPhoneNo']),
@@ -585,16 +638,23 @@ class LeadFilter {
     this.search = '',
     this.stageId,
     this.productId,
-    this.source,
+    this.sourceId,
     this.salesPerson,
     this.from,
     this.to,
+    this.category = 'Manual',
   });
 
   final String search;
   final int? stageId;
   final int? productId;
-  final String? source;
+
+  /// Lead source id (`leadSource` in the request; applies to both kinds).
+  final int? sourceId;
+
+  /// `Manual`, `Meta` or `''` (both). The app defaults to Manual because Meta
+  /// enquiries are worked from the Lead Inbox tab.
+  final String category;
 
   /// User name of the sales person.
   final String? salesPerson;
@@ -604,10 +664,10 @@ class LeadFilter {
   int get activeCount => [
     stageId,
     productId,
-    source,
+    sourceId,
     salesPerson,
     from,
-  ].where((e) => e != null).length;
+  ].where((e) => e != null).length + (category == 'Manual' ? 0 : 1);
 
   static const Object _keep = Object();
 
@@ -615,15 +675,17 @@ class LeadFilter {
     String? search,
     Object? stageId = _keep,
     Object? productId = _keep,
-    Object? source = _keep,
+    Object? sourceId = _keep,
     Object? salesPerson = _keep,
     Object? from = _keep,
     Object? to = _keep,
+    String? category,
   }) => LeadFilter(
     search: search ?? this.search,
+    category: category ?? this.category,
     stageId: identical(stageId, _keep) ? this.stageId : stageId as int?,
     productId: identical(productId, _keep) ? this.productId : productId as int?,
-    source: identical(source, _keep) ? this.source : source as String?,
+    sourceId: identical(sourceId, _keep) ? this.sourceId : sourceId as int?,
     salesPerson: identical(salesPerson, _keep)
         ? this.salesPerson
         : salesPerson as String?,
@@ -639,11 +701,12 @@ class LeadFilter {
   /// The web's `filter` object. Converted leads are hidden (they live under
   /// Customer), as on the web's default view.
   Map<String, dynamic> toJson() => {
+    'category': category,
     'status': null,
     'search': search.trim(),
     'leadStage': stageId,
     'productId': productId,
-    'leadSource': source,
+    'leadSource': sourceId,
     'fromDate': _day(from),
     'toDate': _day(to ?? from),
     'isConverted': false,

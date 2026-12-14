@@ -71,7 +71,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
       cust.ensureLookups();
       leads.ensureLookups();
       if (_convert) {
-        if (leads.byId(widget.leadId!) == null) await leads.load();
+        await leads.find(widget.leadId!);
         final lead = leads.byId(widget.leadId!);
         if (!mounted) return;
         if (lead == null) return setState(() => _missing = true);
@@ -82,7 +82,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
       } else if (_create) {
         _start(CustomerDraft());
       } else {
-        if (cust.byId(widget.customerId!) == null) await cust.load();
+        await cust.find(widget.customerId!);
         final c = cust.byId(widget.customerId!);
         if (!mounted) return;
         c == null

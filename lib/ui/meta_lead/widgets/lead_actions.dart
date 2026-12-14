@@ -26,6 +26,20 @@ Future<void> callLead(
   }
 }
 
+bool _askedThisRun = false;
+
+/// Asks for call-log access once per app run, when the app opens (Android
+/// only, and only if it isn't granted yet). Calling a lead asks again if the
+/// user said "Not now".
+Future<void> promptCallLogPermission(BuildContext context) async {
+  if (_askedThisRun) return;
+  _askedThisRun = true;
+  final vm = context.read<LeadContactViewModel>();
+  if (!vm.callTrackingSupported || await vm.hasCallLogPermission()) return;
+  if (!context.mounted) return;
+  await _askForCallLog(context, vm);
+}
+
 /// Explains why the call log is needed, then shows the system permission popup.
 Future<bool> _askForCallLog(
   BuildContext context,

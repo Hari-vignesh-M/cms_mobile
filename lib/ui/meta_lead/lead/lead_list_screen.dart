@@ -211,8 +211,12 @@ class _LeadListScreenState extends State<LeadListScreen> {
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
             child: LeadCard(
               lead: lead,
-              onTap: () =>
-                  context.go(RouterNames.leadDetailsPath('${lead.id}')),
+              // Meta rows are inbox enquiries (leadId 0): work them in Inbox.
+              onTap: () => context.go(
+                lead.isMeta
+                    ? RouterNames.leadInbox
+                    : RouterNames.leadDetailsPath('${lead.id}'),
+              ),
               onCall: lead.phone == null
                   ? null
                   : () => callLead(context, lead.phone!, name: lead.name),

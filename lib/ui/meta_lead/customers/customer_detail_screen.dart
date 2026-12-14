@@ -43,7 +43,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
       final vm = context.read<CrmCustomerViewModel>();
       vm.ensureLookups();
       // Opened directly (not from the list): load the list to find it.
-      if (vm.byId(widget.customerId) == null) await vm.load();
+      await vm.find(widget.customerId);
       if (mounted) setState(() => _requested = true);
     });
   }

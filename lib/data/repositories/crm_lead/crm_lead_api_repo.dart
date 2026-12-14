@@ -87,7 +87,8 @@ class CrmLeadApiRepository implements CrmLeadRepository {
     final p = (d['pagination'] as Map<String, dynamic>?) ?? const {};
     return LeadPage(
       leads: [
-        for (final l in (d['lead'] as List?) ?? const [])
+        // Contract names the array `Lead`; older builds answered `lead`.
+        for (final l in ((d['Lead'] ?? d['lead']) as List?) ?? const [])
           if (l is Map<String, dynamic>) CrmLead.fromJson(l),
       ],
       total: (p['total'] as num?)?.toInt() ?? 0,

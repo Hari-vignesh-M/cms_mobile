@@ -57,14 +57,23 @@ class _SheetState extends State<_Sheet> {
             onChanged: (v) => setState(() => _f = _f.copyWith(productId: v)),
           ),
           const FilterDivider(),
-          FilterPick<String>(
+          FilterPick<int>(
             label: 'Lead source',
-            value: _f.source,
-            options: [
-              (null, 'Any'),
-              for (final s in l.sources) (s.name, s.name),
+            value: _f.sourceId,
+            options: [(null, 'Any'), for (final s in l.sources) (s.id, s.name)],
+            onChanged: (v) => setState(() => _f = _f.copyWith(sourceId: v)),
+          ),
+          const FilterDivider(),
+          FilterPick<String>(
+            label: 'Lead type',
+            value: _f.category,
+            options: const [
+              ('Manual', 'Manual leads'),
+              ('Meta', 'Meta ad leads'),
+              ('', 'Both'),
             ],
-            onChanged: (v) => setState(() => _f = _f.copyWith(source: v)),
+            onChanged: (v) =>
+                setState(() => _f = _f.copyWith(category: v ?? 'Manual')),
           ),
           const FilterDivider(),
           FilterPick<String>(

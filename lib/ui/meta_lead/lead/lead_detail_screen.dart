@@ -42,9 +42,7 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
       final vm = context.read<CrmLeadViewModel>();
       vm.ensureLookups();
       // Opened directly (not from the list): load the list so we can find it.
-      if (vm.byId(widget.leadId) == null) {
-        await vm.load();
-      }
+      await vm.find(widget.leadId);
       if (mounted) setState(() => _requested = true);
     });
   }

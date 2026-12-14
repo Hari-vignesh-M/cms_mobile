@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cms/common_widgets/widgets/common_avatar.dart';
 import 'package:cms/common_widgets/widgets/common_card.dart';
+import 'package:cms/common_widgets/widgets/common_status_badge.dart';
 import 'package:cms/data/models/crm_lead/crm_lead_model.dart';
 import 'package:cms/ui/meta_lead/lead/lead_ui.dart';
 import 'package:cms/utils/commonFunctions/common_functions.dart';
@@ -52,6 +53,14 @@ class LeadCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 6),
+                    if (lead.isMeta) ...[
+                      const StatusBadge(
+                        label: 'Meta',
+                        color: AppColorData.primary,
+                        dense: true,
+                      ),
+                      const SizedBox(width: 4),
+                    ],
                     LeadStageBadge(lead.stage),
                   ],
                 ),
